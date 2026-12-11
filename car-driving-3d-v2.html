@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>JAYPRATAP CAR DRIVING 3D</title>
+<style>
+:root{--gold:#ffc857;--glass:rgba(10,18,31,.82);--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+.panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(130deg,rgba(4,10,20,.84),rgba(4,10,20,.42))}
+.card{width:min(560px,100%);max-height:92vh;overflow:auto;background:linear-gradient(145deg,rgba(13,29,49,.96),rgba(7,15,27,.94));border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 22px 70px #0009}
+.brand{font-size:clamp(25px,6vw,40px);font-weight:950;letter-spacing:1px;line-height:1.04}.brand span{color:var(--gold)}
+.sub{color:#b7c7d9;margin:9px 0 20px;font-size:14px}
+.btn{border:0;border-radius:14px;padding:14px 18px;font-weight:850;font-size:15px;color:#101827;background:var(--gold);width:100%;margin:6px 0;cursor:pointer}
+.btn.secondary{background:#24364c;color:#fff;border:1px solid #ffffff20}.btn.small{width:auto;padding:10px 13px;font-size:13px}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.stat{background:#ffffff0c;border:1px solid var(--line);border-radius:13px;padding:11px;text-align:center}.stat b{display:block;font-size:19px}.stat small{color:#aabbd0}
+.car-preview{height:150px;border-radius:16px;background:radial-gradient(ellipse at center,#3a536b,#111d2c 70%);display:flex;align-items:center;justify-content:center;font-size:75px;margin:12px 0}
+#hud{display:none;position:absolute;inset:0;pointer-events:none}
+.pill{background:var(--glass);border:1px solid var(--line);border-radius:13px;padding:8px 12px;backdrop-filter:blur(8px);font-weight:800;text-shadow:0 1px 3px #000}
+#topHud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+#mission{position:absolute;top:66px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px}
+#controls{position:absolute;bottom:16px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:auto}
+.pad{display:flex;gap:8px;align-items:end}.control{width:62px;height:62px;border-radius:18px;background:#0b182bd9;border:1px solid #ffffff45;color:#fff;font-size:24px;font-weight:900;touch-action:none;user-select:none}
+.control.wide{width:72px;height:72px;font-size:13px}.control:active{background:#ffc857;color:#101827}
+#rightControls{display:flex;gap:8px;align-items:end}
+#pause{pointer-events:auto;position:absolute;top:12px;right:12px}
+#toast{position:absolute;left:50%;bottom:105px;transform:translateX(-50%);background:#07111fe8;padding:10px 15px;border-radius:12px;border:1px solid var(--line);display:none;white-space:nowrap}
+#garageInfo{text-align:center;color:#c5d3e2;font-size:13px}
+#carName{font-size:22px;font-weight:900}
+#overlayMsg{display:none}
+@media(max-width:420px){.card{padding:17px}.control{width:56px;height:56px}.control.wide{width:64px;height:64px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="home" class="panel"><div class="card">
+ <div class="brand">JAYPRATAP <span>CAR DRIVING 3D</span></div>
+ <div class="sub">OPEN WORLD • CITY DRIVE • PARKING MISSIONS</div>
+ <div class="car-preview">🚙</div>
+ <div class="stats"><div class="stat"><b>3D</b><small>Driving</small></div><div class="stat"><b>3</b><small>Cars</small></div><div class="stat"><b>FREE</b><small>Prototype</small></div></div>
+ <button class="btn" id="playBtn">▶ PLAY GAME</button>
+ <div class="row"><button class="btn secondary" id="garageBtn">🚘 GARAGE</button><button class="btn secondary" id="howBtn">❔ HOW TO PLAY</button></div>
+ <div class="sub" style="margin-bottom:0">यह शुरुआती playable build है। इंटरनेट चालू रखें ताकि 3D engine लोड हो सके।</div>
+</div></div>
+<div id="garage" class="panel" style="display:none"><div class="card">
+ <div class="brand">CAR <span>GARAGE</span></div><div class="sub">अपनी कार चुनो</div>
+ <div class="car-preview" id="garageEmoji">🚙</div><div id="carName">CITY SUV</div><div id="garageInfo">Balanced speed • Easy handling</div>
+ <div class="row"><button class="btn secondary" id="prevCar">◀</button><button class="btn secondary" id="nextCar">▶</button></div>
+ <button class="btn" id="selectCar">SELECT THIS CAR</button><button class="btn secondary" id="backHome">BACK</button>
+</div></div>
+<div id="help" class="panel" style="display:none"><div class="card"><div class="brand">HOW TO <span>PLAY</span></div>
+ <p>• ◀ ▶ से कार मोड़ो।</p><p>• ACCEL से आगे बढ़ो, BRAKE से धीमे/रुको।</p><p>• CAMERA से अंदर और बाहर का view बदलो।</p><p>• पार्किंग मिशन में चमकते नीले बॉक्स तक जाओ।</p>
+ <button class="btn" id="helpBack">GOT IT</button></div></div>
+<div id="hud">
+ <div id="topHud"><div class="pill">🚗 <span id="speed">0</span> km/h<br><small id="gear">D • CITY</small></div><div class="pill">DISTANCE <span id="distance">0</span> m</div></div>
+ <div id="mission" class="pill">MISSION: नीले पार्किंग ज़ोन तक पहुँचो</div>
+ <button class="btn small secondary" id="pause">Ⅱ PAUSE</button>
+ <div id="controls">
+  <div class="pad"><button class="control" data-hold="left">◀</button><button class="control" data-hold="right">▶</button></div>
+  <div id="rightControls"><button class="control" id="camera">CAM</button><button class="control wide" data-hold="brake">BRAKE</button><button class="control wide" data-hold="gas">ACCEL</button></div>
+ </div><div id="toast"></div>
+</div>
+<div id="paused" class="panel" style="display:none"><div class="card"><div class="brand">GAME <span>PAUSED</span></div><button class="btn" id="resume">RESUME</button><button class="btn secondary" id="restart">RESTART DRIVE</button><button class="btn secondary" id="exitGame">MAIN MENU</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,clock,player,worldReady=false,driving=false,paused=false,inside=false,night=false;
+let speed=0,distance=0,steer=0,carIndex=0,traffic=[],keys={left:false,right:false,gas:false,brake:false};
+const cars=[
+ {name:"CITY SUV",emoji:"🚙",color:0x1e9bdb,max:105,acc:30,turn:1.75,desc:"Balanced speed • Easy handling"},
+ {name:"SPORTS GT",emoji:"🏎️",color:0xe83b45,max:165,acc:48,turn:2.1,desc:"High speed • Quick steering"},
+ {name:"RALLY X",emoji:"🚗",color:0xe5a52d,max:125,acc:38,turn:1.9,desc:"Strong grip • All-round drive"}
+];
+const mat=(color,rough=.75)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+function box(w,h,d,m,x,y,z,parent=scene){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function makeCar(color){
+ let g=new THREE.Group(),body=mat(color,.35),dark=mat(0x101923),glass= new THREE.MeshStandardMaterial({color:0x8fc8e8,metalness:.2,roughness:.15});
+ box(.0+1.85,.62,3.8,body,0,.78,0,g);box(1.45,.72,1.8,body,0,1.36,-.25,g);box(1.28,.52,1.5,glass,0,1.42,-.25,g);
+ for(let z of [-1.25,1.25])for(let x of [-.98,.98]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.22,20),dark);w.rotation.z=Math.PI/2;w.position.set(x,.42,z);g.add(w)}
+ box(1.45,.12,.16,mat(0xffffff),0,.84,-1.93,g);
+ return g;
+}
+function init(){
+ if(worldReady)return;
+ if(!window.THREE){toast("3D engine लोड नहीं हुआ। इंटरनेट जाँचें।");return}
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc8e8);scene.fog=new THREE.Fog(0x8bc8e8,45,180);
+ camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,400);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$("game").appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xd8edff,0x4b5944,2));let sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-20,35,10);sun.castShadow=true;scene.add(sun);
+ const ground=mat(0x4e8051);box(500,.2,500,ground,0,-.2,0);
+ const road=mat(0x303943),line=mat(0xf5f0d6),side=mat(0xb8b9b3);
+ box(12,.08,420,road,0,.0,0);
+ box(.28,.03,420,line,-5.7,.06,0);box(.28,.03,420,line,5.7,.06,0);
+ for(let z=-200;z<210;z+=10)box(.16,.025,4,line,0,.07,z);
+ // sidewalks, simple city blocks and trees
+ box(2,.18,420,side,-7,.03,0);box(2,.18,420,side,7,.03,0);
+ for(let z=-185;z<200;z+=22){
+  for(let x of [-1,1]){let xx=x*(12+Math.random()*8),h=8+Math.random()*17,w=6+Math.random()*5,d=7+Math.random()*7;
+   let b=box(w,h,d,mat([0x8999a7,0xb1a99b,0x7c91a0,0x9c8578][Math.floor(Math.random()*4)]),xx,h/2,z+Math.random()*7);
+   for(let yy=2;yy<h-1;yy+=2.7)for(let wx=-w/2+1;wx<w/2;wx+=2)box(.65,.85,.08,mat(0x9bd2e8),xx+wx,yy,b.position.z-d/2-.05,b);
+  }
+  for(let x of [-1,1]){let tx=x*(10+Math.random()*2),tr=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2,7),mat(0x765034));tr.position.set(tx,1,z+8);scene.add(tr);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.35,10,8),mat(0x2d7844));crown.position.set(tx,2.8,z+8);scene.add(crown)}
+ }
+ player=makeCar(cars[carIndex].color);scene.add(player);player.position.set(0,0,12);
+ // traffic cars move along road
+ for(let i=0;i<5;i++){let t=makeCar([0xf1c644,0xeeeeee,0x268b65,0xb64c3e,0x5c69a8][i]);scene.add(t);t.position.set([-3.2,3.1,-2.8,2.8,0][i],0,-35-i*34);traffic.push(t)}
+ // parking mission marker
+ let marker=new THREE.Group();let glow=new THREE.Mesh(new THREE.BoxGeometry(3,.08,5),new THREE.MeshBasicMaterial({color:0x18cfff,transparent:true,opacity:.48}));glow.position.y=.12;marker.add(glow);let ring=new THREE.Mesh(new THREE.EdgesGeometry(new THREE.BoxGeometry(3,.3,5)),new THREE.LineBasicMaterial({color:0x8defff}));ring.position.y=.25;marker.add(ring);marker.position.set(2.8,0,-115);scene.add(marker);window.parkingMarker=marker;
+ clock=new THREE.Clock();worldReady=true;animate();
+}
+function animate(){requestAnimationFrame(animate);if(!worldReady)return;let dt=Math.min(clock.getDelta(),.04);
+ if(driving&&!paused){
+  let c=cars[carIndex],target=keys.gas?c.max:0;if(keys.brake)target=0;
+  speed+=((target-speed)*(keys.gas?.85:keys.brake?2.6:1.4))*dt;if(speed<.5)speed=0;
+  let v=speed/3.6;let direction=(keys.left?1:0)-(keys.right?1:0);steer+=(direction-steer)*Math.min(1,dt*5);
+  player.position.z-=v*dt;player.position.x+=steer*(.9+v*.035)*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-4.4,4.4);player.rotation.y=-steer*.14;
+  distance+=v*dt;$("speed").textContent=Math.round(speed);$("distance").textContent=Math.round(distance);
+  traffic.forEach((t,i)=>{t.position.z+=((i%2?8:12)/3.6)*dt;if(t.position.z>player.position.z+28)t.position.z=player.position.z-170-i*9});
+  if(window.parkingMarker.position.z>player.position.z-2 && window.parkingMarker.position.z<player.position.z+2 && Math.abs(player.position.x-window.parkingMarker.position.x)<2.1){toast("MISSION COMPLETE! शानदार ड्राइव!");window.parkingMarker.position.z-=180;}
+ }
+ let targetPos;
+ if(inside){targetPos=new THREE.Vector3(player.position.x,1.95,player.position.z-0.35);camera.position.lerp(targetPos,.16);camera.lookAt(player.position.x,1.45,player.position.z-22)}
+ else{targetPos=new THREE.Vector3(player.position.x,5.2,player.position.z+10);camera.position.lerp(targetPos,.12);camera.lookAt(player.position.x,1,player.position.z-8)}
+ renderer.render(scene,camera);
+}
+function toast(msg){let el=$("toast");el.textContent=msg;el.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",2200)}
+function show(id){["home","garage","help","paused"].forEach(x=>$(x).style.display="none");if(id)$(id).style.display="flex"}
+function updateGarage(){let c=cars[carIndex];$("garageEmoji").textContent=c.emoji;$("carName").textContent=c.name;$("garageInfo").textContent=c.desc}
+function start(){init();if(!worldReady)return;show(null);$("hud").style.display="block";driving=true;paused=false;speed=0;distance=0;player.position.set(0,0,12);traffic.forEach((t,i)=>t.position.set([-3.2,3.1,-2.8,2.8,0][i],0,-35-i*34));window.parkingMarker.position.set(2.8,0,-115);toast("चलो ड्राइव शुरू करें!")}
+$("playBtn").onclick=start;$("garageBtn").onclick=()=>{updateGarage();show("garage")};$("howBtn").onclick=()=>show("help");$("helpBack").onclick=()=>show("home");$("backHome").onclick=()=>show("home");
+$("prevCar").onclick=()=>{carIndex=(carIndex+cars.length-1)%cars.length;updateGarage()};$("nextCar").onclick=()=>{carIndex=(carIndex+1)%cars.length;updateGarage()};
+$("selectCar").onclick=()=>{if(worldReady){scene.remove(player);player=makeCar(cars[carIndex].color);scene.add(player)}show("home");toast(cars[carIndex].name+" selected")};
+$("camera").onclick=()=>{inside=!inside;toast(inside?"Interior camera":"Exterior camera")};
+$("pause").onclick=()=>{paused=true;show("paused")};$("resume").onclick=()=>{paused=false;show(null)};$("restart").onclick=start;$("exitGame").onclick=()=>{driving=false;$("hud").style.display="none";show("home")};
+document.querySelectorAll("[data-hold]").forEach(el=>{let k=el.dataset.hold;let on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};el.addEventListener("pointerdown",on);el.addEventListener("pointerup",off);el.addEventListener("pointercancel",off);el.addEventListener("pointerleave",off)});
+addEventListener("keydown",e=>{let map={ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right",ArrowUp:"gas",w:"gas",ArrowDown:"brake",s:"brake"};if(map[e.key])keys[map[e.key]]=true});
+addEventListener("keyup",e=>{let map={ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right",ArrowUp:"gas",w:"gas",ArrowDown:"brake",s:"brake"};if(map[e.key])keys[map[e.key]]=false});
+addEventListener("resize",()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+updateGarage();
+})();
+</script>
+</body></html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08091b">
+<title>JAYPRATAP GAMING 315</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08091b;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 12px;background:radial-gradient(circle at top,#293b85,#11102e 70%)}
+.logo{font-size:25px;font-weight:900;text-shadow:0 0 15px #00eaff}
+header p{color:#b9c7ff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
+.stat{background:#191d42;border:1px solid #525db1;border-radius:12px;padding:12px 4px;text-align:center}
+.stat b{display:block;color:#50efff;font-size:21px;margin-top:5px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px;background:#0b0d22;position:sticky;top:0;z-index:5}
+button{cursor:pointer}
+nav button{white-space:nowrap;padding:11px 14px;border:1px solid #5555aa;border-radius:10px;background:#191b3c;color:white}
+nav button.active{background:linear-gradient(90deg,#713cff,#087dcb)}
+main{max-width:850px;margin:auto;padding:14px}
+.page{display:none}.page.active{display:block}
+.hero{padding:23px 17px;border-radius:18px;background:linear-gradient(135deg,#29246e,#123d65,#32165d);border:1px solid #6b6aff;box-shadow:0 0 20px #3135a8}
+.hero h1{font-size:25px}
+.hero p,.card p{color:#c2c9e9;line-height:1.5}
+.primary{border:0;border-radius:10px;padding:12px 18px;background:linear-gradient(90deg,#8c43ff,#08a9d8);color:white;font-weight:bold}
+.section-title{margin:23px 0 12px;color:#69edff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card{background:linear-gradient(145deg,#1d214b,#11132b);border:1px solid #3e4d91;border-radius:15px;padding:14px}
+.emoji{font-size:32px}
+.card h3{margin:8px 0 5px}
+.card p{font-size:13px}
+.card button,.action{width:100%;margin-top:8px;padding:11px;border:0;border-radius:9px;background:#3946a0;color:white;font-weight:bold}
+.panel{margin-top:13px;background:#151936;border:1px solid #424c91;padding:15px;border-radius:14px}
+input{width:100%;padding:12px;border-radius:9px;border:1px solid #626bb1;background:#090e26;color:white;margin:8px 0}
+.result{color:#69f5ff;min-height:25px;margin-top:10px}
+footer{text-align:center;color:#8e9ac5;padding:25px;font-size:12px}
+.small{font-size:12px;color:#aab7df}
+@media(max-width:420px){.logo{font-size:21px}.grid{gap:8px}.card{padding:11px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🎮 JAYPRATAP GAMING 315</div>
+ <p>⚡ PLAY • COMPETE • LEVEL UP ⚡</p>
+</header>
+
+<div class="stats">
+ <div class="stat">💎 Gems <b id="gems">5</b></div>
+ <div class="stat">🪙 Coins <b id="coins">100</b></div>
+ <div class="stat">⭐ XP <b id="xp">0</b></div>
+</div>
+
+<nav>
+ <button class="active" onclick="showPage('home',this)">🏠 Home</button>
+ <button onclick="showPage('games',this)">🎮 Games</button>
+ <button onclick="showPage('rewards',this)">🎁 Rewards</button>
+ <button onclick="showPage('rank',this)">🏆 Rank</button>
+ <button onclick="showPage('profile',this)">👤 Profile</button>
+</nav>
+
+<main>
+
+<section class="page active" id="home">
+ <div class="hero">
+  <h1>WELCOME TO GAMING UNIVERSE 🚀</h1>
+  <p>अपनी गेमिंग यात्रा शुरू करो! गेम खेलो, XP कमाओ और अपना नया रिकॉर्ड बनाओ।</p>
+  <button class="primary" onclick="showPage('games')">PLAY NOW 🎮</button>
+ </div>
+ <h3 class="section-title">🔥 FEATURED GAMES</h3>
+ <div class="grid">
+  <div class="card"><div class="emoji">🧩</div><h3>Puzzle Game</h3><p>दिमागी चुनौती खेलो।</p><button onclick="showPage('games')">Play</button></div>
+  <div class="card"><div class="emoji">🏎️</div><h3>Racing Game</h3><p>अपनी रेसिंग स्किल आजमाओ।</p><button onclick="showPage('games')">Play</button></div>
+  <div class="card"><div class="emoji">🧠</div><h3>Quiz Game</h3><p>सवालों के जवाब दो।</p><button onclick="showPage('games')">Play</button></div>
+  <div class="card"><div class="emoji">🎯</div><h3>Arcade Game</h3><p>तेज क्लिक चैलेंज खेलो।</p><button onclick="showPage('games')">Play</button></div>
+ </div>
+ <div class="panel"><h3>🌟 आपका स्वागत है!</h3><p class="small">हर गेम में अपना स्कोर बढ़ाओ और नए रिकॉर्ड बनाओ।</p></div>
+</section>
+
+<section class="page" id="games">
+ <h2 class="section-title">🎮 GAME ZONE</h2>
+ <div class="grid">
+  <div class="card"><div class="emoji">👆</div><h3>Tap Challenge</h3><p>10 सेकंड में जितना हो सके टैप करो।</p><button onclick="startTap()">Start Game</button><div id="tapResult" class="result"></div><button onclick="tapPoint()">TAP!</button></div>
+  <div class="card"><div class="emoji">🔢</div><h3>Guess Number</h3><p>1 से 10 के बीच नंबर चुनो।</p><input id="guessInput" type="number" min="1" max="10" placeholder="अपना नंबर लिखो"><button onclick="guessNumber()">Check</button><div id="guessResult" class="result"></div></div>
+  <div class="card"><div class="emoji">🧠</div><h3>Quiz Challenge</h3><p id="quizQuestion">भारत की राजधानी क्या है?</p><button onclick="answerQuiz(0)">मुंबई</button><button onclick="answerQuiz(1)">नई दिल्ली</button><button onclick="answerQuiz(2)">जयपुर</button><div id="quizResult" class="result"></div></div>
+  <div class="card"><div class="emoji">🏎️</div><h3>Racing Challenge</h3><p>रेस पूरी करने के लिए बटन दबाओ।</p><div id="raceResult" class="result">रेस शुरू करने के लिए तैयार?</div><button onclick="raceGame()">START RACE</button></div>
+  <div class="card"><div class="emoji">🧩</div><h3>Memory Match</h3><p>एक जैसे दो चिन्ह ढूँढो।</p><div id="memoryBoard" class="grid"></div><button onclick="startMemory()">New Puzzle</button></div>
+  <div class="card"><div class="emoji">🎯</div><h3>Fast Click</h3><p>बटन दबाकर अपना स्कोर बनाओ।</p><div id="fastScore" class="result">Score: 0</div><button onclick="fastClick()">CLICK!</button></div>
+ </div>
+</section>
+
+<section class="page" id="rewards">
+ <h2 class="section-title">🎁 REWARDS CENTER</h2>
+ <div class="grid">
+  <div class="card"><div class="emoji">🎁</div><h3>Daily Reward</h3><p>हर दिन एक बार इनाम लो।</p><button onclick="dailyReward()">Collect Reward</button></div>
+  <div class="card"><div class="emoji">💎</div><h3>Gem Bonus</h3><p>अपने गेम से Gems कमाओ।</p><button onclick="bonusGems()">Get Bonus</button></div>
+  <div class="card"><div class="emoji">⭐</div><h3>XP Mission</h3><p>गेम खेलकर XP बढ़ाओ।</p><button onclick="addXP(10)">Claim 10 XP</button></div>
+  <div class="card"><div class="emoji">🪙</div><h3>Coin Bonus</h3><p>वर्चुअल गेम कॉइन पाओ।</p><button onclick="addCoins(20)">Collect Coins</button></div>
+ </div>
+ <p class="small">ये केवल गेम के अंदर इस्तेमाल होने वाले वर्चुअल पॉइंट हैं। इनका असली पैसे का मूल्य नहीं है।</p>
+</section>
+
+<section class="page" id="rank">
+ <h2 class="section-title">🏆 PLAYER RANK</h2>
+ <div class="panel">
+  <h3>🥇 आपका स्कोर</h3>
+  <h1 id="rankScore">0 XP</h1>
+  <p id="rankTitle">Bronze Player</p>
+  <p class="small">यह रैंक आपके इसी डिवाइस के XP पर आधारित है।</p>
+ </div>
+ <div class="panel"><h3>🏅 Rank Levels</h3>
+  <p>🥉 Bronze: 0–99 XP</p>
+  <p>🥈 Silver: 100–299 XP</p>
+  <p>🥇 Gold: 300–599 XP</p>
+  <p>💎 Diamond: 600–999 XP</p>
+  <p>👑 Legend: 1000+ XP</p>
+ </div>
+</section>
+
+<section class="page" id="profile">
+ <h2 class="section-title">👤 PLAYER PROFILE</h2>
+ <div class="panel">
+  <div style="font-size:55px;text-align:center">🧑‍🚀</div>
+  <h2 id="profileName">Player 315</h2>
+  <p>⭐ XP: <b id="profileXP">0</b></p>
+  <p>💎 Gems: <b id="profileGems">5</b></p>
+  <p>🪙 Coins: <b id="profileCoins">100</b></p>
+  <label>अपना Player Name बदलें</label>
+  <input id="nameInput" maxlength="20" placeholder="अपना नाम लिखें">
+  <button class="action" onclick="saveName()">SAVE PROFILE</button>
+ </div>
+</section>
+
+</main>
+<footer>© 2026 JAYPRATAP GAMING 315 • GAME ON! 🚀</footer>
+
+<script>
+const get=(k,d)=>localStorage.getItem(k)===null?d:Number(localStorage.getItem(k));
+let gems=get("j315_gems",5),coins=get("j315_coins",100),xp=get("j315_xp",0);
+let playerName=localStorage.getItem("j315_name")||"Player 315";
+let tapCount=0,tapActive=false,tapTimer=null,fastScore=0;
+let secret=Math.floor(Math.random()*10)+1;
+let quizDone=false,memoryFirst=null,memoryLock=false,memoryMatches=0;
+
+function save(){
+ localStorage.setItem("j315_gems",gems);
+ localStorage.setItem("j315_coins",coins);
+ localStorage.setItem("j315_xp",xp);
+}
+function updateUI(){
+ ["gems","profileGems"].forEach(id=>document.getElementById(id).textContent=gems);
+ ["coins","profileCoins"].forEach(id=>document.getElementById(id).textContent=coins);
+ ["xp","profileXP","rankScore"].forEach(id=>document.getElementById(id).textContent=xp+(id==="rankScore"?" XP":""));
+ document.getElementById("profileName").textContent=playerName;
+ document.getElementById("rankTitle").textContent=rankName();
+ save();
+}
+function rankName(){
+ if(xp>=1000)return "👑 Legend";
+ if(xp>=600)return "💎 Diamond";
+ if(xp>=300)return "🥇 Gold";
+ if(xp>=100)return "🥈 Silver";
+ return "🥉 Bronze Player";
+}
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ updateUI();
+ window.scrollTo(0,0);
+}
+function addXP(n){xp+=n;updateUI();alert("शाबाश! "+n+" XP मिले ⭐");}
+function addCoins(n){coins+=n;updateUI();alert(n+" Coins मिले 🪙");}
+function bonusGems(){gems+=1;updateUI();alert("1 Gem मिला 💎");}
+function startTap(){
+ clearInterval(tapTimer);tapCount=0;tapActive=true;
+ document.getElementById("tapResult").textContent="10 सेकंड शुरू! जल्दी टैप करो!";
+ tapTimer=setTimeout(()=>{
+ tapActive=false;
+ document.getElementById("tapResult").textContent="आपने "+tapCount+" टैप किए!";
+ if(tapCount>0)addXP(Math.min(tapCount,20));
+ },10000);
+}
+function tapPoint(){
+ if(!tapActive)return;
+ tapCount++;
+ document.getElementById("tapResult").textContent="Taps: "+tapCount;
+}
+function guessNumber(){
+ let n=Number(document.getElementById("guessInput").value);
+ let out=document.getElementById("guessResult");
+ if(!Number.isInteger(n)||n<1||n>10){out.textContent="1 से 10 के बीच नंबर लिखें।";return}
+ if(n===secret){out.textContent="सही जवाब! 🎉 10 XP मिले";xp+=10;secret=Math.floor(Math.random()*10)+1;updateUI()}
+ else out.textContent=n<secret?"थोड़ा बड़ा नंबर चुनो!":"थोड़ा छोटा नंबर चुनो!";
+}
+function answerQuiz(n){
+ let out=document.getElementById("quizResult");
+ if(quizDone){out.textContent="इस सवाल का जवाब दे चुके हो।";return}
+ quizDone=true;
+ if(n===1){out.textContent="सही जवाब! 🎉 15 XP मिले";xp+=15;updateUI()}
+ else out.textContent="गलत जवाब। सही जवाब नई दिल्ली है।";
+}
+function raceGame(){
+ let out=document.getElementById("raceResult");
+ out.textContent="🏁 रेस पूरी! आपने 10 XP जीते!";
+ xp+=10;updateUI();
+}
+function fastClick(){
+ fastScore++;
+ document.getElementById("fastScore").textContent="Score: "+fastScore;
+ if(fastScore%10===0)addXP(5);
+}
+function dailyReward(){
+ let today=new Date().toDateString();
+ if(localStorage.getItem("j315_daily")===today){alert("आज का Reward पहले ही ले चुके हो। कल फिर आना!");return}
+ localStorage.setItem("j315_daily",today);
+ coins+=50;xp+=5;updateUI();
+ alert("Daily Reward: 50 Coins + 5 XP 🎁");
+}
+function saveName(){
+ let n=document.getElementById("nameInput").value.trim();
+ if(!n){alert("पहले नाम लिखें।");return}
+ playerName=n;localStorage.setItem("j315_name",n);updateUI();
+ alert("Profile Name सेव हो गया!");
+}
+function startMemory(){
+ let symbols=["🍎","🚀","🎮","⭐","🍎","🚀","🎮","⭐"];
+ symbols.sort(()=>Math.random()-.5);
+ memoryFirst=null;memoryLock=false;memoryMatches=0;
+ let board=document.getElementById("memoryBoard");
+ board.innerHTML="";
+ symbols.forEach((s,i)=>{
+ let b=document.createElement("button");
+ b.textContent="❔";b.style.cssText="padding:13px 4px;font-size:22px;background:#303d88;color:white;border:0;border-radius:8px";
+ b.onclick=()=>{
+ if(memoryLock||b.dataset.open==="yes")return;
+ b.textContent=s;b.dataset.open="yes";
+ if(!memoryFirst){memoryFirst=b;return}
+ memoryLock=true;
+ let first=memoryFirst;
+ if(first.textContent===b.textContent){
+ memoryMatches++;memoryFirst=null;memoryLock=false;
+ if(memoryMatches===4){addXP(20);alert("Puzzle Complete! 20 XP मिले!")}
+ }else{
+ setTimeout(()=>{first.textContent="❔";b.textContent="❔";first.dataset.open="";b.dataset.open="";memoryFirst=null;memoryLock=false},700);
+ }
+ };
+ board.appendChild(b);
+ });
+}
+startMemory();
+updateUI();
+</script>
+</body>
+</html>

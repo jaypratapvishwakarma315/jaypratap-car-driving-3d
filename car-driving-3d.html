@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b18">
+<title>JAYPRATAP CAR DRIVING 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b18;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#top{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.pill{background:#101a30dd;border:1px solid #4ddfff88;border-radius:12px;padding:9px 12px;box-shadow:0 0 14px #00bfff33;font-weight:700;text-shadow:0 1px 3px #000}
+#speed{font-size:22px;color:#55f2ff}#message{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:#101a30dd;border:1px solid #5d8fff;border-radius:12px;padding:9px 13px;text-align:center;max-width:90%;font-size:13px}
+#controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;gap:12px}
+.group{display:flex;gap:10px;align-items:end}
+.ctrl{width:68px;height:68px;border-radius:18px;border:1px solid #76eaffaa;background:linear-gradient(145deg,#283b68ee,#111a36ee);color:#fff;font-size:25px;font-weight:900;box-shadow:0 5px 0 #070d20,0 0 18px #00bfff44;touch-action:none;user-select:none}
+.ctrl:active,.ctrl.down{transform:translateY(3px);box-shadow:0 2px 0 #070d20,0 0 22px #00eaff88;background:#17618a}
+#gas{height:82px;background:linear-gradient(145deg,#168e75,#075c65)}
+#brake{height:74px;background:linear-gradient(145deg,#b74755,#702334)}
+#reset{position:fixed;right:18px;top:72px;border:1px solid #fff7;background:#121a30dd;color:white;border-radius:10px;padding:8px 11px}
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,360px);padding:20px;text-align:center;border:1px solid #62eaff;border-radius:18px;background:#091326ee;box-shadow:0 0 35px #00bfff55}
+#help h1{font-size:22px;margin:0 0 8px;color:#67f3ff}#help p{font-size:14px;line-height:1.5;color:#d4e2ff}
+#start{background:linear-gradient(90deg,#7845ff,#00a9d6);border:0;color:white;padding:12px 22px;border-radius:12px;font-weight:800;font-size:16px}
+@media(min-width:800px){.ctrl{width:78px;height:78px}#controls{padding:0 40px 25px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="top">
+ <div class="pill">🏁 JAYPRATAP DRIVING 3D</div>
+ <div class="pill"><span id="speed">0</span> km/h</div>
+ <div class="pill">⭐ <span id="distance">0</span> m</div>
+</div>
+<div id="message">🚦 शहर में ड्राइव करो • सड़क से बाहर मत जाओ</div>
+<button id="reset">↻ Reset</button>
+<div id="controls">
+ <div class="group">
+  <button class="ctrl" id="left" aria-label="Left">◀</button>
+  <button class="ctrl" id="right" aria-label="Right">▶</button>
+ </div>
+ <div class="group">
+  <button class="ctrl" id="brake" aria-label="Brake">■</button>
+  <button class="ctrl" id="gas" aria-label="Accelerate">▲</button>
+ </div>
+</div>
+<div id="help">
+ <h1>🚘 JAYPRATAP CAR DRIVING 3D</h1>
+ <p>यह खेलने वाला 3D ड्राइविंग डेमो है।<br>▲ दबाकर कार चलाओ, ◀ ▶ से मोड़ो और ■ से ब्रेक लगाओ।</p>
+ <button id="start">START DRIVING</button>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const host=document.getElementById('game');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91c9ed);
+scene.fog=new THREE.Fog(0x91c9ed,75,260);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+camera.position.set(0,6,11);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+host.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x52634a,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(-25,45,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+
+const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
+const grassMat=mat(0x438b48),roadMat=mat(0x303640),lineMat=mat(0xf4f0d8),sideMat=mat(0xc9cdd1);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,600),grassMat);
+ground.rotation.x=-Math.PI/2;ground.position.set(0,-.13,-180);ground.receiveShadow=true;scene.add(ground);
+
+const road=new THREE.Mesh(new THREE.PlaneGeometry(13,600),roadMat);
+road.rotation.x=-Math.PI/2;road.position.set(0,0,-180);road.receiveShadow=true;scene.add(road);
+for(const x of [-6.7,6.7]){
+ const edge=new THREE.Mesh(new THREE.BoxGeometry(.22,.08,600),sideMat);edge.position.set(x,.04,-180);scene.add(edge);
+}
+const dashes=[];
+for(let z=20;z>-390;z-=12){
+ const dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,5),lineMat);
+ dash.position.set(0,.045,z);scene.add(dash);dashes.push(dash);
+}
+const sidewalkMat=mat(0xaaaeb4);
+for(const x of [-8,8]){
+ const walk=new THREE.Mesh(new THREE.BoxGeometry(2,.12,600),sidewalkMat);walk.position.set(x,-.02,-180);scene.add(walk);
+}
+function box(w,h,d,material,x,y,z,parent=scene){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+}
+const buildings=[];
+for(let i=0;i<34;i++){
+ for(const side of [-1,1]){
+  const h=8+Math.random()*23,w=5+Math.random()*7,d=8+Math.random()*8;
+  const colors=[0xd6dce5,0xe7cda8,0xb7c9d8,0xd4b7b7,0x9eafc3];
+  const b=new THREE.Group();
+  b.position.z=-i*18-10;
+  const body=box(w,h,d,mat(colors[Math.floor(Math.random()*colors.length)]),side*(13+Math.random()*5),h/2,0,b);
+  const roof=box(w+.25,.35,d+.25,mat(0x596779),0,h+.17,0,b);
+  for(let yy=2;yy<h-1;yy+=3){
+   for(let xx=-w/2+1;xx<w/2;xx+=2){
+    box(.8,1,.08,mat(0x4d7894,.35),xx,yy,d/2+.045,b);
+   }
+  }
+  scene.add(b);buildings.push({group:b,side});
+ }
+}
+const trees=[];
+function makeTree(x,z){
+ const g=new THREE.Group();
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.32,2,7),mat(0x76502e));trunk.position.y=1;trunk.castShadow=true;g.add(trunk);
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(1.35,9,8),mat(0x23733b));crown.position.y=2.6;crown.castShadow=true;g.add(crown);
+ g.position.set(x,0,z);scene.add(g);trees.push(g);
+}
+for(let i=0;i<45;i++){makeTree(-10-Math.random()*3,-i*14);makeTree(10+Math.random()*3,-i*14-7)}
+
+const car=new THREE.Group();scene.add(car);
+const bodyMat=mat(0x111827,.35),glassMat=new THREE.MeshStandardMaterial({color:0x62b8d2,metalness:.35,roughness:.2}),tireMat=mat(0x151515);
+box(2.05,.65,4.1,bodyMat,0,.85,0,car);
+box(1.72,.8,2.0,mat(0x182b42,.3),0,1.52,-.35,car);
+box(1.62,.56,1.82,glassMat,0,1.57,-.36,car);
+box(2.08,.16,1.1,mat(0x202b3a),0,1.16,1.35,car);
+const wheels=[];
+for(const x of [-1.08,1.08])for(const z of [-1.35,1.35]){
+ const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,18),tireMat);
+ wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);wheel.castShadow=true;car.add(wheel);wheels.push(wheel);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.3,12),mat(0xb8c6d1,.3));
+ hub.rotation.z=Math.PI/2;hub.position.set(x,.48,z);car.add(hub);
+}
+for(const x of [-.72,.72]){
+ const lamp=box(.42,.18,.08,mat(0xfff2c5),x,1.02,-2.07,car);
+}
+car.position.set(0,0,0);
+
+let speed=0,steer=0,distance=0,started=false,gas=false,brake=false,left=false,right=false,last=performance.now();
+const speedEl=document.getElementById('speed'),distEl=document.getElementById('distance'),help=document.getElementById('help'),message=document.getElementById('message');
+function bindHold(id,setter){
+ const el=document.getElementById(id);
+ const down=e=>{e.preventDefault();setter(true);el.classList.add('down')};
+ const up=e=>{e.preventDefault();setter(false);el.classList.remove('down')};
+ el.addEventListener('pointerdown',down);
+ ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up));
+}
+bindHold('gas',v=>gas=v);bindHold('brake',v=>brake=v);
+bindHold('left',v=>left=v);bindHold('right',v=>right=v);
+document.getElementById('start').onclick=()=>{started=true;help.style.display='none';message.textContent='🚗 गाड़ी चल रही है — रास्ते पर बने रहो!'};
+document.getElementById('reset').onclick=()=>{speed=0;distance=0;car.position.x=0;car.position.z=0;started=true;help.style.display='none';message.textContent='↻ गेम रीसेट हो गया'};
+addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')gas=true;if(e.key==='ArrowDown'||e.key==='s')brake=true;if(e.key==='ArrowLeft'||e.key==='a')left=true;if(e.key==='ArrowRight'||e.key==='d')right=true});
+addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='w')gas=false;if(e.key==='ArrowDown'||e.key==='s')brake=false;if(e.key==='ArrowLeft'||e.key==='a')left=false;if(e.key==='ArrowRight'||e.key==='d')right=false});
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-last)/1000,.04);last=now;
+ const thirty=30;
+ if(started){
+  if(gas)speed=Math.min(speed+17*dt,42);
+  else speed=Math.max(speed-5*dt,0);
+  if(brake)speed=Math.max(speed- thirty*dt,0);
+ }
+ if(started){
+  const steerInput=(right?1:0)-(left?1:0);
+  steer+=(steerInput-steer)*Math.min(1,dt*7);
+  car.position.x+=steer*(1.5+speed*.095)*dt;
+  car.position.x=THREE.MathUtils.clamp(car.position.x,-5.6,5.6);
+  car.position.z-=speed*dt*.45;
+  distance+=speed*dt*.45;
+  car.rotation.z=-steer*.12;
+  wheels.forEach(w=>w.rotation.x-=speed*dt*.12);
+  dashes.forEach(d=>{if(d.position.z>car.position.z+15)d.position.z-=420});
+  buildings.forEach(o=>{if(o.group.position.z>car.position.z+45)o.group.position.z-=612});
+  trees.forEach(t=>{if(t.position.z>car.position.z+35)t.position.z-=630});
+  if(Math.abs(car.position.x)>4.7){speed=Math.max(0,speed-20*dt);message.textContent='⚠️ सड़क के बीच में चलाओ!';}
+  else message.textContent='🚗 गाड़ी चल रही है — रास्ते पर बने रहो!';
+ }
+ camera.position.x+=(car.position.x*.55-camera.position.x)*Math.min(1,dt*3);
+ camera.position.y+=(6-camera.position.y)*Math.min(1,dt*2);
+ camera.position.z+=(car.position.z+10-camera.position.z)*Math.min(1,dt*4);
+ camera.lookAt(car.position.x*.35,1,car.position.z-8);
+ speedEl.textContent=Math.round(speed*3.6);
+ distEl.textContent=Math.floor(distance);
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html>
