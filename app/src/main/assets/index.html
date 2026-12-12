@@ -1,146 +1,776 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JAYPRATAP CAR DRIVING 3D</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>JAYPRATAP GAMING 315 V3</title>
 <style>
-:root{--gold:#ffc857;--glass:rgba(10,18,31,.82);--line:rgba(255,255,255,.16)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none}
-#game{position:fixed;inset:0}canvas{display:block}
-.panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(130deg,rgba(4,10,20,.84),rgba(4,10,20,.42))}
-.card{width:min(560px,100%);max-height:92vh;overflow:auto;background:linear-gradient(145deg,rgba(13,29,49,.96),rgba(7,15,27,.94));border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 22px 70px #0009}
-.brand{font-size:clamp(25px,6vw,40px);font-weight:950;letter-spacing:1px;line-height:1.04}.brand span{color:var(--gold)}
-.sub{color:#b7c7d9;margin:9px 0 20px;font-size:14px}
-.btn{border:0;border-radius:14px;padding:14px 18px;font-weight:850;font-size:15px;color:#101827;background:var(--gold);width:100%;margin:6px 0;cursor:pointer}
-.btn.secondary{background:#24364c;color:#fff;border:1px solid #ffffff20}.btn.small{width:auto;padding:10px 13px;font-size:13px}
-.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
-.stat{background:#ffffff0c;border:1px solid var(--line);border-radius:13px;padding:11px;text-align:center}.stat b{display:block;font-size:19px}.stat small{color:#aabbd0}
-.car-preview{height:150px;border-radius:16px;background:radial-gradient(ellipse at center,#3a536b,#111d2c 70%);display:flex;align-items:center;justify-content:center;font-size:75px;margin:12px 0}
-#hud{display:none;position:absolute;inset:0;pointer-events:none}
-.pill{background:var(--glass);border:1px solid var(--line);border-radius:13px;padding:8px 12px;backdrop-filter:blur(8px);font-weight:800;text-shadow:0 1px 3px #000}
-#topHud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-#mission{position:absolute;top:66px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px}
-#controls{position:absolute;bottom:16px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:auto}
-.pad{display:flex;gap:8px;align-items:end}.control{width:62px;height:62px;border-radius:18px;background:#0b182bd9;border:1px solid #ffffff45;color:#fff;font-size:24px;font-weight:900;touch-action:none;user-select:none}
-.control.wide{width:72px;height:72px;font-size:13px}.control:active{background:#ffc857;color:#101827}
-#rightControls{display:flex;gap:8px;align-items:end}
-#pause{pointer-events:auto;position:absolute;top:12px;right:12px}
-#toast{position:absolute;left:50%;bottom:105px;transform:translateX(-50%);background:#07111fe8;padding:10px 15px;border-radius:12px;border:1px solid var(--line);display:none;white-space:nowrap}
-#garageInfo{text-align:center;color:#c5d3e2;font-size:13px}
-#carName{font-size:22px;font-weight:900}
-#overlayMsg{display:none}
-@media(max-width:420px){.card{padding:17px}.control{width:56px;height:56px}.control.wide{width:64px;height:64px}}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#111;color:white;font-family:Arial;touch-action:none}
+canvas{display:block}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
+.stat{background:#101827dd;border:1px solid #ffffff44;border-radius:10px;padding:9px;font-size:13px}
+#controls{
+ position:fixed;
+ bottom:12px;
+ left:0;
+ right:0;
+ display:flex;
+ justify-content:space-between;
+ align-items:end;
+ padding:0 10px;
+ gap:6px;
+ z-index:20;
+}
+#controls .group{
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+ align-items:end;
+}
+#controls .group:last-child{
+ justify-content:flex-end;
+ max-width:68%;
+}
+#controls button{
+ padding:13px 11px;
+ min-width:48px;
+ font-size:13px;
+}
+#gas{
+ background:#087a39;
+ min-width:76px;
+ min-height:65px;
+ font-size:17px!important;
+}
+#brake{
+ background:#b32222;
+ min-width:65px;
+ min-height:58px;
+}
+@media(max-width:380px){
+ #controls{padding:0 6px;gap:3px}
+ #controls .group{gap:4px}
+ #controls button{padding:11px 8px;min-width:42px;font-size:11px}
+ #gas{min-width:65px;min-height:60px}
+}
+.group{display:flex;gap:9px;align-items:end}
+button{border:1px solid #ffffff66;background:#14243add;color:white;border-radius:14px;padding:15px 17px;font-size:15px;font-weight:bold;touch-action:none}
+button:active{background:#087cdb}
+#gas{background:#087a39dd;padding:24px 19px}
+#brake{background:#b32222dd}
+#message{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:#101827dd;padding:8px 14px;border-radius:10px;font-size:12px}
+#menu{position:fixed;inset:0;background:#07111eea;display:flex;align-items:center;justify-content:center;text-align:center;z-index:5}
+.panel{width:88%;max-width:390px;padding:25px;background:#17263a;border:1px solid #4b8bc9;border-radius:22px}
+.panel h1{color:#55c8ff}
+.panel button{margin:7px}
+.small{font-size:12px;color:#c8d7e8;line-height:1.6}
+@media(max-width:380px){button{padding:12px;font-size:13px}.stat{font-size:11px;padding:7px}}
 </style>
 </head>
 <body>
-<div id="game"></div>
-<div id="home" class="panel"><div class="card">
- <div class="brand">JAYPRATAP <span>CAR DRIVING 3D</span></div>
- <div class="sub">OPEN WORLD • CITY DRIVE • PARKING MISSIONS</div>
- <div class="car-preview">🚙</div>
- <div class="stats"><div class="stat"><b>3D</b><small>Driving</small></div><div class="stat"><b>3</b><small>Cars</small></div><div class="stat"><b>FREE</b><small>Prototype</small></div></div>
- <button class="btn" id="playBtn">▶ PLAY GAME</button>
- <div class="row"><button class="btn secondary" id="garageBtn">🚘 GARAGE</button><button class="btn secondary" id="howBtn">❔ HOW TO PLAY</button></div>
- <div class="sub" style="margin-bottom:0">यह शुरुआती playable build है। इंटरनेट चालू रखें ताकि 3D engine लोड हो सके।</div>
-</div></div>
-<div id="garage" class="panel" style="display:none"><div class="card">
- <div class="brand">CAR <span>GARAGE</span></div><div class="sub">अपनी कार चुनो</div>
- <div class="car-preview" id="garageEmoji">🚙</div><div id="carName">CITY SUV</div><div id="garageInfo">Balanced speed • Easy handling</div>
- <div class="row"><button class="btn secondary" id="prevCar">◀</button><button class="btn secondary" id="nextCar">▶</button></div>
- <button class="btn" id="selectCar">SELECT THIS CAR</button><button class="btn secondary" id="backHome">BACK</button>
-</div></div>
-<div id="help" class="panel" style="display:none"><div class="card"><div class="brand">HOW TO <span>PLAY</span></div>
- <p>• ◀ ▶ से कार मोड़ो।</p><p>• ACCEL से आगे बढ़ो, BRAKE से धीमे/रुको।</p><p>• CAMERA से अंदर और बाहर का view बदलो।</p><p>• पार्किंग मिशन में चमकते नीले बॉक्स तक जाओ।</p>
- <button class="btn" id="helpBack">GOT IT</button></div></div>
 <div id="hud">
- <div id="topHud"><div class="pill">🚗 <span id="speed">0</span> km/h<br><small id="gear">D • CITY</small></div><div class="pill">DISTANCE <span id="distance">0</span> m</div></div>
- <div id="mission" class="pill">MISSION: नीले पार्किंग ज़ोन तक पहुँचो</div>
- <button class="btn small secondary" id="pause">Ⅱ PAUSE</button>
- <div id="controls">
-  <div class="pad"><button class="control" data-hold="left">◀</button><button class="control" data-hold="right">▶</button></div>
-  <div id="rightControls"><button class="control" id="camera">CAM</button><button class="control wide" data-hold="brake">BRAKE</button><button class="control wide" data-hold="gas">ACCEL</button></div>
- </div><div id="toast"></div>
+ <div class="stat">🚗 SPEED<br><b id="speed">0</b> km/h</div>
+ <div class="stat">🪙 COINS<br><b id="coins">0</b></div>
+ <div class="stat">📍 DISTANCE<br><b id="distance">0</b> m</div>
 </div>
-<div id="paused" class="panel" style="display:none"><div class="card"><div class="brand">GAME <span>PAUSED</span></div><button class="btn" id="resume">RESUME</button><button class="btn secondary" id="restart">RESTART DRIVE</button><button class="btn secondary" id="exitGame">MAIN MENU</button></div></div>
+<div id="message">JAYPRATAP GAMING 315</div>
+
+<div id="controls">
+ <div class="group">
+  <button id="left">◀</button>
+  <button id="right">▶</button>
+ </div>
+ <div class="group">
+  <button id="camera">CAM</button>
+  <button id="styleButton">🎨 STYLE</button>
+  <button id="horn">🔊</button>
+  <button id="brake">BRAKE</button>
+  <button id="gas">GAS</button>
+ </div>
+</div>
+
+<div id="menu">
+ <div class="panel">
+  <h1>🎮 JAYPRATAP GAMING 315</h1>
+  <h2>🚘 CAR DRIVING 3D</h2>
+  <p class="small">शहर और गाँव की सड़कों पर अपनी कार चलाओ। ट्रैफिक से बचो और दूरी पूरी करो।</p>
+  <button id="start">▶ START GAME</button>
+  <button id="openGarage">🚘 GARAGE</button>
+  <button id="night">🌙 DAY / NIGHT</button>
+  <p class="small">कंट्रोल: ◀ ▶ से मोड़ें • GAS से चलाएँ • BRAKE से रोकें</p>
+ </div>
+</div>
+
+<div id="garagePanel" style="display:none;position:fixed;inset:0;z-index:8;background:#07111eee;align-items:center;justify-content:center;text-align:center">
+ <div style="background:#17263a;padding:22px;border-radius:20px;width:88%;max-width:360px">
+  <h2>🚘 CAR GARAGE</h2>
+  <p>अपनी पसंद की कार चुनें</p>
+  <button onclick="chooseCar(0)">🏎️ RED SPORTS CAR</button>
+  <button onclick="chooseCar(1)">🏎️ YELLOW SPORTS CAR</button>
+  <button onclick="chooseCar(2)">🚙 BLACK SUV</button>
+  <button onclick="chooseCar(3)">🚘 LUXURY SUV</button>
+  <button onclick="chooseCar(4)">🏁 FORMULA RACING</button>
+  <button onclick="chooseCar(5)">🚚 INDIAN TRUCK</button>
+  <button onclick="chooseCar(6)">🚌 INDIAN BUS</button>
+  <button onclick="chooseCar(7)">🚓 POLICE CAR</button>
+  <button onclick="chooseCar(8)">🚜 TRACTOR</button>
+  <button onclick="chooseCar(9)">🚑 AMBULANCE</button>
+  <button onclick="chooseCar(10)">🚕 TAXI</button>
+  <button onclick="chooseCar(11)">🏎️ SPORTS GT</button>
+
+  <button onclick="document.getElementById('garagePanel').style.display='none'">CLOSE</button>
+ </div>
+</div>
+
+<div id="stylePanel" style="display:none;position:fixed;inset:0;z-index:9;background:#07111eee;align-items:center;justify-content:center;text-align:center">
+ <div style="background:#17263a;padding:20px;border-radius:20px;width:88%;max-width:360px">
+  <h2>🎨 CAR CUSTOMIZATION</h2>
+  <p>कार का रंग चुनें</p>
+  <button onclick="paintCar(0x087fe0)">🔵 Blue</button>
+  <button onclick="paintCar(0xe52b35)">🔴 Red</button>
+  <button onclick="paintCar(0xffffff)">⚪ White</button>
+  <button onclick="paintCar(0x171717)">⚫ Black</button>
+  <button onclick="paintCar(0xf4d21b)">🟡 Yellow</button>
+  <button onclick="paintCar(0x24c66b)">🟢 Green</button>
+  <p>व्हील का रंग</p>
+  <button onclick="paintWheels(0x171717)">Black</button>
+  <button onclick="paintWheels(0xffffff)">White</button>
+  <button onclick="paintWheels(0xffd52a)">Gold</button>
+  <p><button onclick="toggleHeadlights()">💡 HEADLIGHT ON / OFF</button></p>
+  <button onclick="document.getElementById('stylePanel').style.display='none'">CLOSE</button>
+ </div>
+</div>
+
+
+<style>
+#jpg315-extra{position:fixed;right:8px;top:112px;z-index:4;background:#071827dd;color:white;padding:9px;border:1px solid #65caff;border-radius:12px;font:12px Arial}
+#jpg315-extra button{padding:7px;margin:3px;font-size:11px}
+#jpg315-map{width:180px;height:213px;background:#101c29;border-radius:10px;display:block;border:1px solid #6abaff}
+#jpg315-status{font-weight:bold;color:#8fffc1;margin:4px}
+</style>
+<div id="jpg315-extra">
+ <div style="font-weight:bold;color:#70d8ff;text-align:center;margin-bottom:6px">🌐 CITY GPS MAP</div><canvas id="jpg315-map" width="220" height="260"></canvas>
+ <div>⛽ FUEL: <span id="jpg315-fuel">100</span>%</div>
+ <div id="jpg315-status">MISSION: START</div>
+ <button id="jpg315-rain">🌧️ RAIN ON/OFF</button>
+ <button id="jpg315-service">⛽ REFUEL</button>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-(()=>{
-const $=id=>document.getElementById(id);
-let scene,camera,renderer,clock,player,worldReady=false,driving=false,paused=false,inside=false,night=false;
-let speed=0,distance=0,steer=0,carIndex=0,traffic=[],keys={left:false,right:false,gas:false,brake:false};
-const cars=[
- {name:"CITY SUV",emoji:"🚙",color:0x1e9bdb,max:105,acc:30,turn:1.75,desc:"Balanced speed • Easy handling"},
- {name:"SPORTS GT",emoji:"🏎️",color:0xe83b45,max:165,acc:48,turn:2.1,desc:"High speed • Quick steering"},
- {name:"RALLY X",emoji:"🚗",color:0xe5a52d,max:125,acc:38,turn:1.9,desc:"Strong grip • All-round drive"}
-];
-const mat=(color,rough=.75)=>new THREE.MeshStandardMaterial({color,roughness:rough});
-function box(w,h,d,m,x,y,z,parent=scene){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function makeCar(color){
- let g=new THREE.Group(),body=mat(color,.35),dark=mat(0x101923),glass= new THREE.MeshStandardMaterial({color:0x8fc8e8,metalness:.2,roughness:.15});
- box(.0+1.85,.62,3.8,body,0,.78,0,g);box(1.45,.72,1.8,body,0,1.36,-.25,g);box(1.28,.52,1.5,glass,0,1.42,-.25,g);
- for(let z of [-1.25,1.25])for(let x of [-.98,.98]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.22,20),dark);w.rotation.z=Math.PI/2;w.position.set(x,.42,z);g.add(w)}
- box(1.45,.12,.16,mat(0xffffff),0,.84,-1.93,g);
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb,35,180);
+
+const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
+camera.position.set(0,6,12);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.shadowMap.enabled=true;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x526044,2));
+const sun = new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(-15,25,15);
+sun.castShadow=true;
+scene.add(sun);
+
+function box(w,h,d,color,x,y,z,parent=scene){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color}));
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
+
+const ground=box(240,.2,300,0x579447,0,-.25,-80);
+box(11,.12,260,0x33363b,0,-.08,-90);
+box(.18,.04,260,0xffffff,-5.35,.01,-90);
+box(.18,.04,260,0xffffff,5.35,.01,-90);
+
+const laneMarks=[];
+for(let z=8;z>-190;z-=12){
+ laneMarks.push(box(.13,.04,5,0xffffff,0,.02,z));
+}
+
+function makeCar(color,x,z,parent=scene){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ box(1.65,.55,3,color,0,.65,0,g);
+ box(1.35,.62,1.45,0x9bc9df,0,1.18,-.25,g);
+ box(.12,.35,.75,0x222222,-.7,1.18,-.25,g);
+ box(.12,.35,.75,0x222222,.7,1.18,-.25,g);
+ for(const wx of [-.88,.88]){
+  for(const wz of [-.95,.95]){
+   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.22,12),new THREE.MeshStandardMaterial({color:0x171717}));
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(wx,.38,wz);
+   g.add(wheel);
+  }
+ }
+ box(.35,.15,.08,0xffeeee,-.48,.72,1.52,g);
+ box(.35,.15,.08,0xffeeee,.48,.72,1.52,g);
+ parent.add(g);
  return g;
 }
-function init(){
- if(worldReady)return;
- if(!window.THREE){toast("3D engine लोड नहीं हुआ। इंटरनेट जाँचें।");return}
- scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc8e8);scene.fog=new THREE.Fog(0x8bc8e8,45,180);
- camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,400);
- renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$("game").appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xd8edff,0x4b5944,2));let sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-20,35,10);sun.castShadow=true;scene.add(sun);
- const ground=mat(0x4e8051);box(500,.2,500,ground,0,-.2,0);
- const road=mat(0x303943),line=mat(0xf5f0d6),side=mat(0xb8b9b3);
- box(12,.08,420,road,0,.0,0);
- box(.28,.03,420,line,-5.7,.06,0);box(.28,.03,420,line,5.7,.06,0);
- for(let z=-200;z<210;z+=10)box(.16,.025,4,line,0,.07,z);
- // sidewalks, simple city blocks and trees
- box(2,.18,420,side,-7,.03,0);box(2,.18,420,side,7,.03,0);
- for(let z=-185;z<200;z+=22){
-  for(let x of [-1,1]){let xx=x*(12+Math.random()*8),h=8+Math.random()*17,w=6+Math.random()*5,d=7+Math.random()*7;
-   let b=box(w,h,d,mat([0x8999a7,0xb1a99b,0x7c91a0,0x9c8578][Math.floor(Math.random()*4)]),xx,h/2,z+Math.random()*7);
-   for(let yy=2;yy<h-1;yy+=2.7)for(let wx=-w/2+1;wx<w/2;wx+=2)box(.65,.85,.08,mat(0x9bd2e8),xx+wx,yy,b.position.z-d/2-.05,b);
+
+let player=makeCar(0x087fe0,0,0);
+
+const carOptions=[
+ {name:"RED SPORTS CAR",path:"models/red-sports-car.glb"},
+ {name:"YELLOW SPORTS CAR",path:"models/yellow-sports-car.glb"},
+ {name:"BLACK SUV",path:"models/black-suv.glb"},
+ {name:"LUXURY SUV",path:"models/suv-luxury.glb"},
+ {name:"FORMULA RACING",path:"models/formula-race-car.glb"},
+ {name:"INDIAN TRUCK",path:"models/indian-truck.glb"},
+ {name:"INDIAN BUS",path:"models/indian-bus.glb"},
+ {name:"POLICE CAR",path:"models/police-car.glb"},
+ {name:"TRACTOR",path:"models/tractor.glb"},
+ {name:"AMBULANCE",path:"models/ambulance.glb"},
+ {name:"TAXI",path:"models/taxi.glb"},
+ {name:"SPORTS GT",path:"models/sports-car.glb"}
+];
+
+window.selectedVehicleName = "SPORTS GT";
+
+let animatedWheels = [];
+
+window.addEventListener("vehicleModelLoaded", (event)=>{
+ const {name,model}=event.detail;
+ if(name !== window.selectedVehicleName) return;
+
+ player.children.slice().forEach(part=>{
+  if(part.userData && part.userData.isVehicleModel){
+   player.remove(part);
   }
-  for(let x of [-1,1]){let tx=x*(10+Math.random()*2),tr=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2,7),mat(0x765034));tr.position.set(tx,1,z+8);scene.add(tr);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.35,10,8),mat(0x2d7844));crown.position.set(tx,2.8,z+8);scene.add(crown)}
- }
- player=makeCar(cars[carIndex].color);scene.add(player);player.position.set(0,0,12);
- // traffic cars move along road
- for(let i=0;i<5;i++){let t=makeCar([0xf1c644,0xeeeeee,0x268b65,0xb64c3e,0x5c69a8][i]);scene.add(t);t.position.set([-3.2,3.1,-2.8,2.8,0][i],0,-35-i*34);traffic.push(t)}
- // parking mission marker
- let marker=new THREE.Group();let glow=new THREE.Mesh(new THREE.BoxGeometry(3,.08,5),new THREE.MeshBasicMaterial({color:0x18cfff,transparent:true,opacity:.48}));glow.position.y=.12;marker.add(glow);let ring=new THREE.Mesh(new THREE.EdgesGeometry(new THREE.BoxGeometry(3,.3,5)),new THREE.LineBasicMaterial({color:0x8defff}));ring.position.y=.25;marker.add(ring);marker.position.set(2.8,0,-115);scene.add(marker);window.parkingMarker=marker;
- clock=new THREE.Clock();worldReady=true;animate();
+ });
+
+ const bounds=new THREE.Box3().setFromObject(model);
+ const size=new THREE.Vector3();
+ const center=new THREE.Vector3();
+ bounds.getSize(size);
+ bounds.getCenter(center);
+ model.position.sub(center);
+
+ if(size.x > size.z) model.rotation.y=Math.PI/2;
+
+ model.updateMatrixWorld(true);
+ const rotatedBounds=new THREE.Box3().setFromObject(model);
+ const rotatedSize=new THREE.Vector3();
+ rotatedBounds.getSize(rotatedSize);
+
+ const fit=Math.min(
+  3.6/Math.max(rotatedSize.z,0.001),
+  1.9/Math.max(rotatedSize.x,0.001),
+  1.5/Math.max(rotatedSize.y,0.001)
+ );
+
+ model.scale.setScalar(fit);
+ model.position.y=rotatedSize.y*fit/2;
+ model.userData.isVehicleModel=true;
+ animatedWheels = [];
+ model.traverse(part=>{
+  if(part.isMesh && part.name.toLowerCase().includes("wheel")){
+   animatedWheels.push(part);
+  }
+ });
+
+
+ player.children.forEach(part=>{
+  if(part.isMesh) part.visible=false;
+ });
+
+ player.add(model);
+ $("message").textContent=name+" 3D LOADED!";
+});
+
+function chooseCar(i){
+ const c=carOptions[i];
+ if(!c) return;
+
+ window.selectedVehicleName=c.name;
+
+ player.children.slice().forEach(part=>{
+  if(part.userData && part.userData.isVehicleModel){
+   player.remove(part);
+  } else if(part.isMesh){
+   part.visible=true;
+  }
+ });
+
+ player.scale.setScalar(1);
+ $("garagePanel").style.display="none";
+ $("message").textContent=c.name+" LOADING...";
+
+ window.dispatchEvent(new CustomEvent("loadVehicleModel",{
+  detail:{name:c.name,path:c.path}
+ }));
 }
-function animate(){requestAnimationFrame(animate);if(!worldReady)return;let dt=Math.min(clock.getDelta(),.04);
- if(driving&&!paused){
-  let c=cars[carIndex],target=keys.gas?c.max:0;if(keys.brake)target=0;
-  speed+=((target-speed)*(keys.gas?.85:keys.brake?2.6:1.4))*dt;if(speed<.5)speed=0;
-  let v=speed/3.6;let direction=(keys.left?1:0)-(keys.right?1:0);steer+=(direction-steer)*Math.min(1,dt*5);
-  player.position.z-=v*dt;player.position.x+=steer*(.9+v*.035)*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-4.4,4.4);player.rotation.y=-steer*.14;
-  distance+=v*dt;$("speed").textContent=Math.round(speed);$("distance").textContent=Math.round(distance);
-  traffic.forEach((t,i)=>{t.position.z+=((i%2?8:12)/3.6)*dt;if(t.position.z>player.position.z+28)t.position.z=player.position.z-170-i*9});
-  if(window.parkingMarker.position.z>player.position.z-2 && window.parkingMarker.position.z<player.position.z+2 && Math.abs(player.position.x-window.parkingMarker.position.x)<2.1){toast("MISSION COMPLETE! शानदार ड्राइव!");window.parkingMarker.position.z-=180;}
+
+const traffic=[];
+const types=[
+ {color:0xe9e9e9,x:-2.7},
+ {color:0xe33c24,x:2.7},
+ {color:0xf0c52d,x:-2.7},
+ {color:0x288c48,x:2.7},
+ {color:0x777777,x:0}
+];
+types.forEach((t,i)=>{
+ const car=makeCar(t.color,t.x,-35-i*28);
+ if(i===2) car.scale.set(1.05,1.5,1.5);
+ traffic.push(car);
+});
+
+function building(x,z){
+ const h=5+Math.random()*12;
+ const colors=[0xd8c4a5,0xb9c9d5,0xd5a28b,0xc4d2ae];
+ const b=box(5,h,6,colors[Math.floor(Math.random()*colors.length)],x,h/2,z);
+ for(let y=1.5;y<h-1;y+=2.2){
+  for(let xx=-1.5;xx<=1.5;xx+=2.8){
+   box(.65,.8,.06,0x6da6c4, x+xx,y,z+3.04);
+  }
  }
- let targetPos;
- if(inside){targetPos=new THREE.Vector3(player.position.x,1.95,player.position.z-0.35);camera.position.lerp(targetPos,.16);camera.lookAt(player.position.x,1.45,player.position.z-22)}
- else{targetPos=new THREE.Vector3(player.position.x,5.2,player.position.z+10);camera.position.lerp(targetPos,.12);camera.lookAt(player.position.x,1,player.position.z-8)}
+ return b;
+}
+function villageHouse(x,z){
+ const h=3+Math.random()*2;
+ const colors=[0xd9b78c,0xe7d6b5,0xc9d5a8,0xd9a18b];
+ const color=colors[Math.floor(Math.random()*colors.length)];
+
+ box(4.5,h,4,color,x,h/2,z);
+ box(5.2,.45,4.8,0x914b32,x,h+.12,z);
+ box(1.1,1.7,.12,0x70452b,x,h/2,z+2.06);
+ box(.7,.8,.08,0x75b7df,x-1.1,h*.65,z+2.08);
+ box(.7,.8,.08,0x75b7df,x+1.1,h*.65,z+2.08);
+}
+
+function cropField(x,z){
+ box(8,.08,13,0x9b793c,x,.02,z);
+ for(let row=0;row<5;row++){
+  for(let col=0;col<7;col++){
+   const plant=box(.12,.65,.12,0x4b963b,
+    x-3+col,z*0+0.4,z-5+row*2);
+   plant.rotation.z=(Math.random()-.5)*.25;
+  }
+ }
+}
+
+function villageRoadside(x,z){
+ villageHouse(x,z);
+ tree(x+(x<0?-4:4),z-3);
+}
+
+for(let z=-10;z>-190;z-=15){
+ const section=Math.abs(Math.round(z/15))%4;
+
+ if(section===0){
+  building(-12,z);
+  building(12,z-5);
+ }else if(section===1){
+  villageRoadside(-12,z);
+  villageRoadside(12,z-5);
+ }else if(section===2){
+  building(-12,z);
+  villageHouse(12,z-5);
+ }else{
+  cropField(-13,z);
+  cropField(13,z-5);
+ }
+}
+
+// शहर और गाँव के बीच हाईवे साइन
+box(3,.15,.15,0xdddddd,-6,4,-65);
+box(.15,4,.15,0xdddddd,-6,2,-65);
+box(3,1.2,.15,0x147b42,-6,4.7,-65);
+box(2.6,.8,.08,0xffffff,-6,4.7,-64.9);
+
+// पेट्रोल पंप जैसा सड़क किनारे स्टेशन
+box(5,.25,4,0xeeeeee,8,.15,-125);
+box(.25,3,.25,0xff3333,8,1.7,-125);
+box(3,.25,2,0xf0d13c,8,3.2,-125);
+box(.9,1.2,.8,0xeeeeee,8,1,-125);
+
+
+function tree(x,z){
+ const trunk=box(.45,2,.45,0x70452b,x,1,z);
+ const top=new THREE.Mesh(new THREE.ConeGeometry(1.6,3,7),new THREE.MeshStandardMaterial({color:0x197a39}));
+ top.position.set(x,3.1,z);
+ scene.add(top);
+}
+for(let z=-5;z>-190;z-=13){
+ tree(-8,z);
+ tree(8,z-5);
+}
+
+const coins=[];
+for(let i=0;i<12;i++){
+ const c=new THREE.Mesh(new THREE.TorusGeometry(.48,.13,8,18),new THREE.MeshStandardMaterial({color:0xffd52a,metalness:.65,roughness:.25}));
+ c.position.set(i%2===0?-2.7:2.7,.9,-20-i*13);
+ scene.add(c);
+ coins.push(c);
+}
+
+let speed=0,distance=0,coinCount=0,steer=0;
+let gas=false,braking=false,nightMode=false,inside=false,started=false;
+let cameraAngle=0;
+const clock=new THREE.Clock();
+
+function hold(id,down,up){
+ const el=$(id);
+ el.addEventListener("pointerdown",e=>{e.preventDefault();down()});
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();up()}));
+}
+hold("gas",()=>gas=true,()=>gas=false);
+hold("brake",()=>braking=true,()=>braking=false);
+hold("left",()=>steer=-1,()=>{if(steer===-1)steer=0});
+hold("right",()=>steer=1,()=>{if(steer===1)steer=0});
+
+$("camera").onclick=()=>{
+ inside=!inside;
+ cameraAngle=inside?1:0;
+ $("message").textContent=inside?"INTERIOR VIEW":"EXTERIOR VIEW";
+};
+$("night").onclick=toggleNight;
+function toggleNight(){
+ nightMode=!nightMode;
+ scene.background=new THREE.Color(nightMode?0x07152d:0x87ceeb);
+ scene.fog.color.set(nightMode?0x07152d:0x87ceeb);
+ sun.intensity=nightMode?.35:2.2;
+}
+$("horn").onclick=()=>{
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.frequency.value=420;
+  gain.gain.value=.12;
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start();osc.stop(ctx.currentTime+.25);
+ }catch(e){}
+};
+$("start").onclick=()=>{
+ started=true;
+ $("menu").style.display="none";
+};
+$("openGarage").onclick=()=>{
+ $("garagePanel").style.display="flex";
+};
+window.chooseCar=chooseCar;
+
+window.paintCar=(color)=>{
+ if(player.children[0] && player.children[0].material){
+  player.children[0].material.color.setHex(color);
+ }
+ $("message").textContent="CAR COLOR CHANGED";
+};
+
+window.paintWheels=(color)=>{
+ player.children.forEach(part=>{
+  if(part.geometry && part.geometry.type==="CylinderGeometry"){
+   part.material.color.setHex(color);
+  }
+ });
+ $("message").textContent="WHEEL COLOR CHANGED";
+};
+
+let headlightsOn=false;
+window.toggleHeadlights=()=>{
+ headlightsOn=!headlightsOn;
+ player.children.forEach(part=>{
+  if(part.isPointLight) part.intensity=headlightsOn?2.5:0;
+ });
+ $("message").textContent=headlightsOn?"HEADLIGHTS ON":"HEADLIGHTS OFF";
+};
+
+$("styleButton").onclick=()=>{
+ $("stylePanel").style.display="flex";
+};
+window.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft"||e.key==="a")steer=-1;
+ if(e.key==="ArrowRight"||e.key==="d")steer=1;
+ if(e.key==="ArrowUp"||e.key==="w")gas=true;
+ if(e.key==="ArrowDown"||e.key==="s")braking=true;
+});
+window.addEventListener("keyup",e=>{
+ if(["ArrowLeft","ArrowRight","a","d"].includes(e.key))steer=0;
+ if(["ArrowUp","w"].includes(e.key))gas=false;
+ if(["ArrowDown","s"].includes(e.key))braking=false;
+});
+
+
+// JPG315_BIG_UPGRADE_V1
+let jpgFuel=100, jpgRainOn=false, jpgMission=0;
+const jpgRain=[];
+const jpgRainGeo=new THREE.BufferGeometry();
+const jpgRainPositions=new Float32Array(240*3);
+for(let i=0;i<240;i++){
+ jpgRainPositions[i*3]=(Math.random()-.5)*24;
+ jpgRainPositions[i*3+1]=Math.random()*16+2;
+ jpgRainPositions[i*3+2]=-Math.random()*100;
+}
+jpgRainGeo.setAttribute("position",new THREE.BufferAttribute(jpgRainPositions,3));
+const jpgRainMesh=new THREE.Points(jpgRainGeo,new THREE.PointsMaterial({color:0x9acfff,size:.12}));
+scene.add(jpgRainMesh);
+jpgRainMesh.visible=false;
+
+// 3D traffic signal
+function jpgSignal(x,z){
+ const pole=box(.18,5,.18,0x555b62,x,2.5,z);
+ box(.85,2.1,.5,0x20242b,x,4.1,z);
+ const lamps=[];
+ [4.75,4.1,3.45].forEach((y,i)=>{
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),
+   new THREE.MeshStandardMaterial({color:[0xff2222,0xffcc22,0x22dd55][i],emissive:[0x440000,0x443300,0x004400][i]}));
+  lamp.position.set(x,y,z-.28);scene.add(lamp);lamps.push(lamp);
+ });
+ return lamps;
+}
+const jpgSignals=[jpgSignal(-6.2,-48),jpgSignal(6.2,-48)];
+let jpgSignalTick=0;
+function jpgUpdateSignal(dt){
+ jpgSignalTick+=dt;
+ const phase=Math.floor(jpgSignalTick/5)%3;
+ jpgSignals.forEach(lamps=>lamps.forEach((lamp,i)=>{
+  const active=i===phase;
+  lamp.material.emissiveIntensity=active?2:.08;
+  lamp.material.color.setHex(active?[0xff2222,0xffcc22,0x22dd55][i]:0x444444);
+ }));
+}
+
+// Service station landmark
+const jpgStation=box(5,2.8,5,0xe3e8ed,8,1.4,-115);
+box(5.2,.25,5.2,0x1874b9,8,2.9,-115);
+box(1.2,1.5,.5,0xffcc22,8,1,-112.2);
+
+// Simple bridge and tunnel scenery
+box(12,.7,10,0x777d83,0,4,-155);
+box(.7,4,10,0x888e95,-5.5,2,-155);
+box(.7,4,10,0x888e95,5.5,2,-155);
+box(12,.5,8,0x454b54,0,4,-185);
+box(.7,4,8,0x454b54,-5.5,2,-185);
+box(.7,4,8,0x454b54,5.5,2,-185);
+
+$("jpg315-rain").onclick=()=>{
+ jpgRainOn=!jpgRainOn;
+ jpgRainMesh.visible=jpgRainOn;
+ $("message").textContent=jpgRainOn?"RAIN ENABLED":"RAIN DISABLED";
+};
+$("jpg315-service").onclick=()=>{
+ jpgFuel=100;
+ $("message").textContent="⛽ FUEL REFILLED";
+};
+function jpgUpdate(dt,move){
+ if(started && speed>0) jpgFuel=Math.max(0,jpgFuel-dt*speed*.002);
+ if(jpgFuel<=0){speed=0;gas=false;$("message").textContent="⛽ FUEL EMPTY - REFUEL";}
+ $("jpg315-fuel").textContent=Math.floor(jpgFuel);
+ jpgUpdateSignal(dt);
+ if(jpgRainOn){
+  const a=jpgRainGeo.attributes.position.array;
+  for(let i=0;i<240;i++){
+   a[i*3+1]-=dt*19;
+   a[i*3+2]+=move*5+dt*7;
+   if(a[i*3+1]<0){a[i*3+1]=16+Math.random()*5;a[i*3+2]=-Math.random()*100;}
+  }
+  jpgRainGeo.attributes.position.needsUpdate=true;
+ }
+ if(distance>=jpgMission+100){
+  jpgMission+=100;
+  coinCount+=10;
+  $("jpg315-status").textContent="MISSION "+(jpgMission/100)+" COMPLETE +10 COINS";
+ }
+
+ const canvas=$("jpg315-map"),ctx=canvas.getContext("2d");
+ const w=220,h=260;
+ ctx.clearRect(0,0,w,h);
+
+ // Night city background
+ const bg=ctx.createLinearGradient(0,0,w,h);
+ bg.addColorStop(0,"#172b3c");bg.addColorStop(1,"#091522");
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+
+ // City blocks
+ ctx.fillStyle="#263c43";
+ [[8,12,42,38],[70,8,35,42],[145,12,60,35],
+  [8,75,34,42],[150,75,55,42],[8,165,38,40],
+  [150,175,55,42],[65,205,38,43]].forEach(b=>ctx.fillRect(...b));
+
+ // Buildings
+ ctx.fillStyle="#49606a";
+ [[14,18,12,10],[30,20,14,20],[77,14,20,12],
+  [155,18,18,12],[180,18,16,20],[14,83,18,20],
+  [158,84,16,15],[181,91,18,18],[17,173,20,18],
+  [160,183,18,20],[75,214,20,20]].forEach(b=>ctx.fillRect(...b));
+
+ // Park
+ ctx.fillStyle="#176b4b";
+ ctx.fillRect(145,130,65,34);
+ ctx.fillStyle="#3bc77a";
+ for(let i=0;i<9;i++){
+   let x=151+(i%5)*12,y=136+Math.floor(i/5)*17;
+   ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+ }
+
+ // River
+ ctx.beginPath();ctx.moveTo(0,120);ctx.bezierCurveTo(35,105,15,155,48,175);
+ ctx.bezierCurveTo(60,190,35,225,52,260);
+ ctx.lineWidth=17;ctx.strokeStyle="#176a9b";ctx.stroke();
+ ctx.lineWidth=2;ctx.strokeStyle="#46bde5";ctx.stroke();
+
+ // Main road
+ ctx.fillStyle="#64727a";ctx.fillRect(77,0,66,260);
+ ctx.fillStyle="#27333c";ctx.fillRect(81,0,58,260);
+ ctx.strokeStyle="#f5d66b";ctx.lineWidth=2;
+ ctx.setLineDash([10,9]);ctx.beginPath();ctx.moveTo(110,0);ctx.lineTo(110,260);ctx.stroke();ctx.setLineDash([]);
+
+ // Side roads and junctions
+ ctx.fillStyle="#64727a";
+ ctx.fillRect(0,55,220,24);ctx.fillRect(0,185,220,23);
+ ctx.fillStyle="#27333c";
+ ctx.fillRect(0,58,220,18);ctx.fillRect(0,188,220,17);
+
+ // Bridge over river
+ ctx.fillStyle="#9caeb5";ctx.fillRect(20,163,42,8);
+ ctx.fillStyle="#dce7eb";ctx.fillRect(20,162,42,2);
+
+ // GPS route
+ ctx.beginPath();
+ ctx.moveTo(110,225);ctx.lineTo(110,188);ctx.lineTo(110,68);ctx.lineTo(110,25);
+ ctx.strokeStyle="#38e5ff";ctx.lineWidth=4;ctx.setLineDash([7,5]);ctx.stroke();ctx.setLineDash([]);
+
+ // Traffic markers
+ traffic.forEach(car=>{
+   const x=110+car.position.x*12;
+   const y=130+car.position.z*.45;
+   if(y>5&&y<255){
+     ctx.fillStyle="#ffb43b";ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+   }
+ });
+
+ // Player vehicle arrow
+ const px=110+player.position.x*12,py=225;
+ ctx.save();ctx.translate(px,py);ctx.shadowColor="#35eaff";ctx.shadowBlur=12;
+ ctx.fillStyle="#35eaff";ctx.beginPath();ctx.moveTo(0,-11);
+ ctx.lineTo(8,9);ctx.lineTo(0,5);ctx.lineTo(-8,9);ctx.closePath();ctx.fill();
+ ctx.restore();
+
+ // Compass and label
+ ctx.fillStyle="#fff";ctx.font="bold 10px Arial";ctx.fillText("N ↑",8,14);
+ ctx.fillStyle="#73eaff";ctx.fillText("YOU",px+10,py+3);
+
+}
+
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);
+ if(started){
+  if(gas)speed=Math.min(150,speed+48*dt);
+  else speed=Math.max(0,speed-12*dt);
+  if(braking)speed=Math.max(0,speed-90*dt);
+  player.position.x+=steer*5*dt*(.4+speed/100);
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-4.1,4.1);
+  player.rotation.z=-steer*.12;
+  const move=speed*dt*.12;
+  animatedWheels.forEach(wheel=>{
+   wheel.rotation.x -= move*5;
+  });
+
+  distance+=move*2.5;
+  laneMarks.forEach(m=>{m.position.z+=move*5;if(m.position.z>12)m.position.z-=200});
+  traffic.forEach((car,i)=>{
+   car.position.z+=move*5+(i%2===0?speed*.012:0);
+   if(car.position.z>12){
+    car.position.z=-150-Math.random()*35;
+    car.position.x=[-2.7,2.7,0][Math.floor(Math.random()*3)];
+   }
+   if(Math.abs(car.position.z)<2.7&&Math.abs(car.position.x-player.position.x)<1.35&&speed>30){
+    speed=Math.max(0,speed-35*dt);
+    $("message").textContent="⚠️ सावधान! ट्रैफिक से दूरी रखें";
+   }
+  });
+  coins.forEach(c=>{
+   c.rotation.y+=dt*2;
+   c.position.z+=move*5;
+   if(c.position.z>8)c.position.z=-170-Math.random()*20;
+   if(Math.abs(c.position.z-player.position.z)<1.8&&Math.abs(c.position.x-player.position.x)<1.3){
+    coinCount++;
+    c.position.z=-180-Math.random()*30;
+   }
+  });
+ }
+ if(cameraAngle===1){
+  camera.position.set(player.position.x,2.7,3.5);
+  camera.lookAt(player.position.x,1,-12);
+ }else{
+  camera.position.lerp(new THREE.Vector3(player.position.x*.55,6.5,12),.08);
+  camera.lookAt(player.position.x*.5,0,-10);
+ }
+ $("speed").textContent=Math.round(speed);
+ $("coins").textContent=coinCount;
+ $("distance").textContent=Math.floor(distance);
+ jpgUpdate(dt,started ? speed*dt*.12 : 0);
  renderer.render(scene,camera);
 }
-function toast(msg){let el=$("toast");el.textContent=msg;el.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",2200)}
-function show(id){["home","garage","help","paused"].forEach(x=>$(x).style.display="none");if(id)$(id).style.display="flex"}
-function updateGarage(){let c=cars[carIndex];$("garageEmoji").textContent=c.emoji;$("carName").textContent=c.name;$("garageInfo").textContent=c.desc}
-function start(){init();if(!worldReady)return;show(null);$("hud").style.display="block";driving=true;paused=false;speed=0;distance=0;player.position.set(0,0,12);traffic.forEach((t,i)=>t.position.set([-3.2,3.1,-2.8,2.8,0][i],0,-35-i*34));window.parkingMarker.position.set(2.8,0,-115);toast("चलो ड्राइव शुरू करें!")}
-$("playBtn").onclick=start;$("garageBtn").onclick=()=>{updateGarage();show("garage")};$("howBtn").onclick=()=>show("help");$("helpBack").onclick=()=>show("home");$("backHome").onclick=()=>show("home");
-$("prevCar").onclick=()=>{carIndex=(carIndex+cars.length-1)%cars.length;updateGarage()};$("nextCar").onclick=()=>{carIndex=(carIndex+1)%cars.length;updateGarage()};
-$("selectCar").onclick=()=>{if(worldReady){scene.remove(player);player=makeCar(cars[carIndex].color);scene.add(player)}show("home");toast(cars[carIndex].name+" selected")};
-$("camera").onclick=()=>{inside=!inside;toast(inside?"Interior camera":"Exterior camera")};
-$("pause").onclick=()=>{paused=true;show("paused")};$("resume").onclick=()=>{paused=false;show(null)};$("restart").onclick=start;$("exitGame").onclick=()=>{driving=false;$("hud").style.display="none";show("home")};
-document.querySelectorAll("[data-hold]").forEach(el=>{let k=el.dataset.hold;let on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};el.addEventListener("pointerdown",on);el.addEventListener("pointerup",off);el.addEventListener("pointercancel",off);el.addEventListener("pointerleave",off)});
-addEventListener("keydown",e=>{let map={ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right",ArrowUp:"gas",w:"gas",ArrowDown:"brake",s:"brake"};if(map[e.key])keys[map[e.key]]=true});
-addEventListener("keyup",e=>{let map={ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right",ArrowUp:"gas",w:"gas",ArrowDown:"brake",s:"brake"};if(map[e.key])keys[map[e.key]]=false});
-addEventListener("resize",()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-updateGarage();
+animate();
+
+addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 })();
 </script>
-</body></html>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<script type="module">
+import { GLTFLoader } from
+ "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+
+
+const loader = new GLTFLoader();
+const loadedModels = new Map();
+
+window.addEventListener("loadVehicleModel", (event)=>{
+ const {name,path}=event.detail;
+
+ if(loadedModels.has(path)){
+  window.dispatchEvent(new CustomEvent("vehicleModelLoaded",{
+   detail:{name,model:loadedModels.get(path).clone(true)}
+  }));
+  return;
+ }
+
+ loader.load(
+  path,
+  gltf=>{
+   loadedModels.set(path,gltf.scene);
+   window.dispatchEvent(new CustomEvent("vehicleModelLoaded",{
+    detail:{name,model:gltf.scene.clone(true)}
+   }));
+  },
+  undefined,
+  error=>{
+   console.error("VEHICLE LOAD ERROR:",name,error);
+   if(name===window.selectedVehicleName){
+    const msg=document.getElementById("message");
+    if(msg) msg.textContent=name+" LOAD FAILED";
+   }
+  }
+ );
+});
+</script>
+
+
+</body>
+</html>
