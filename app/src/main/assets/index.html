@@ -772,5 +772,136 @@ window.addEventListener("loadVehicleModel", (event)=>{
 </script>
 
 
+
+<!-- JPG315_NEON_HOME_V1 -->
+<style>
+#jpg315-home{
+ position:fixed;inset:0;z-index:99999;overflow:auto;
+ display:flex;align-items:center;justify-content:center;
+ padding:14px;box-sizing:border-box;
+ background:
+ radial-gradient(ellipse at 75% 45%,#182c70 0%,transparent 48%),
+ linear-gradient(135deg,#050817,#10102b 55%,#160b30);
+ color:white;font-family:Arial,sans-serif;
+}
+#jpg315-home *{box-sizing:border-box}
+.jpg315-wrap{width:100%;max-width:1050px}
+.jpg315-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.jpg315-brand{font-size:clamp(18px,3vw,28px);font-weight:900;letter-spacing:1px}
+.jpg315-brand span{color:#39d9ff}
+.jpg315-tag{font-size:11px;color:#9ebcff;letter-spacing:3px;margin-top:5px}
+.jpg315-hero{
+ display:grid;grid-template-columns:1.1fr .9fr;align-items:center;
+ gap:10px;margin:18px 0 14px;
+}
+.jpg315-heading{font-size:clamp(30px,6vw,62px);font-weight:1000;line-height:.98}
+.jpg315-heading span{color:#42dfff;text-shadow:0 0 22px #168cff}
+.jpg315-sub{color:#b9c6e9;margin:12px 0;font-size:13px}
+.jpg315-car{width:100%;filter:drop-shadow(0 12px 18px #087eff99)}
+.jpg315-play{
+ border:0;border-radius:12px;padding:14px 28px;
+ color:#04101d;font-size:16px;font-weight:1000;
+ background:linear-gradient(100deg,#45e5ff,#438bff);
+ box-shadow:0 0 24px #168fff88;cursor:pointer;
+}
+.jpg315-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.jpg315-tile{
+ border:1px solid #344a83;background:#111b39;
+ color:white;border-radius:13px;padding:12px 4px;
+ text-align:center;font-weight:bold;cursor:pointer;
+ box-shadow:inset 0 0 15px #273c7022;
+}
+.jpg315-tile:active,.jpg315-play:active{transform:scale(.96)}
+.jpg315-tile b{display:block;font-size:24px;margin-bottom:6px}
+.jpg315-tile small{font-size:10px;letter-spacing:.5px}
+.jpg315-footer{text-align:center;color:#8295c5;font-size:10px;margin-top:14px}
+#jpg315-home-message{
+ display:none;margin-top:12px;padding:12px;border-radius:10px;
+ background:#192c50;border:1px solid #438bff;color:#dceaff;text-align:center
+}
+@media(max-width:600px){
+ .jpg315-hero{grid-template-columns:1fr 1fr}
+ .jpg315-grid{grid-template-columns:repeat(3,1fr)}
+ .jpg315-heading{font-size:30px}
+ .jpg315-tile{padding:9px 3px}
+ .jpg315-tile b{font-size:21px}
+}
+</style>
+
+<div id="jpg315-home">
+ <div class="jpg315-wrap">
+  <div class="jpg315-top">
+   <div>
+    <div class="jpg315-brand">JAYPRATAP <span>GAMING 315</span></div>
+    <div class="jpg315-tag">DRIVE • PLAY • EXPLORE</div>
+   </div>
+   <div style="color:#52dcff;font-weight:bold">🏆 PRO EDITION</div>
+  </div>
+
+  <div class="jpg315-hero">
+   <div>
+    <div style="color:#49dfff;font-size:12px;font-weight:bold;letter-spacing:3px">WELCOME PLAYER</div>
+    <div class="jpg315-heading">REAL<br><span>DRIVING</span><br>WORLD</div>
+    <div class="jpg315-sub">Start your engine. Explore your world.</div>
+    <button class="jpg315-play" onclick="jpg315Play()">▶ PLAY NOW</button>
+   </div>
+   <div>
+    <svg class="jpg315-car" viewBox="0 0 520 270" role="img" aria-label="Blue sports car illustration">
+     <defs>
+      <linearGradient id="jpgCarPaint" x1="0" y1="0" x2="0" y2="1">
+       <stop stop-color="#9af5ff"/><stop offset=".35" stop-color="#168bff"/>
+       <stop offset="1" stop-color="#073bba"/>
+      </linearGradient>
+      <linearGradient id="jpgGlass" x1="0" y1="0" x2="1" y2="1">
+       <stop stop-color="#9ff4ff"/><stop offset="1" stop-color="#152a65"/>
+      </linearGradient>
+     </defs>
+     <ellipse cx="265" cy="225" rx="205" ry="20" fill="#168bff" opacity=".35"/>
+     <path d="M55 177 L88 143 Q112 132 165 127 L221 76 Q242 57 291 62 L365 78 Q389 86 416 133 L467 151 Q486 158 484 190 L464 205 L68 205 Q39 201 55 177Z" fill="url(#jpgCarPaint)" stroke="#7beeff" stroke-width="4"/>
+     <path d="M180 126 L236 80 Q251 69 289 74 L351 87 Q373 94 391 130Z" fill="url(#jpgGlass)" stroke="#a7f6ff" stroke-width="4"/>
+     <path d="M240 80 L226 127" stroke="#c4fbff" stroke-width="4"/>
+     <path d="M390 143 L460 158 L469 174 L402 169Z" fill="#b7f7ff"/>
+     <path d="M67 165 L115 150 L105 173 L59 184Z" fill="#c5faff"/>
+     <path d="M82 194 L455 194" stroke="#a9f4ff" stroke-width="4"/>
+     <circle cx="145" cy="199" r="37" fill="#080e20" stroke="#647ba8" stroke-width="7"/>
+     <circle cx="145" cy="199" r="17" fill="#a8d5ff"/>
+     <circle cx="385" cy="199" r="37" fill="#080e20" stroke="#647ba8" stroke-width="7"/>
+     <circle cx="385" cy="199" r="17" fill="#a8d5ff"/>
+    </svg>
+   </div>
+  </div>
+
+  <div class="jpg315-grid">
+   <button class="jpg315-tile" onclick="jpg315Garage()"><b>🚘</b><small>GARAGE</small></button>
+   <button class="jpg315-tile" onclick="jpg315Feature('QUIZ')"><b>🧠</b><small>QUIZ</small></button>
+   <button class="jpg315-tile" onclick="jpg315Feature('PUZZLE')"><b>🧩</b><small>PUZZLE</small></button>
+   <button class="jpg315-tile" onclick="jpg315Feature('ARCADE')"><b>🎯</b><small>ARCADE</small></button>
+   <button class="jpg315-tile" onclick="jpg315Feature('REWARDS')"><b>🏆</b><small>REWARDS</small></button>
+   <button class="jpg315-tile" onclick="jpg315Feature('PROFILE')"><b>👤</b><small>PROFILE</small></button>
+  </div>
+  <div id="jpg315-home-message"></div>
+  <div class="jpg315-footer">JAYPRATAP GAMING 315 • YOUR DRIVING ADVENTURE</div>
+ </div>
+</div>
+
+<script>
+function jpg315Play(){
+ document.getElementById("jpg315-home").style.display="none";
+ const b=document.getElementById("start");
+ if(b)b.click();
+}
+function jpg315Garage(){
+ document.getElementById("jpg315-home").style.display="none";
+ const b=document.getElementById("openGarage");
+ if(b)b.click();
+}
+function jpg315Feature(name){
+ const m=document.getElementById("jpg315-home-message");
+ m.style.display="block";
+ m.textContent=name+" MODE — NEXT UPDATE. Your driving game is ready to play!";
+}
+</script>
+<!-- /JPG315_NEON_HOME_V1 -->
+
 </body>
 </html>
