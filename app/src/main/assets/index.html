@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>JAYPRATAP GAMING 315 V3</title>
 <style>
+/* GPS_MAP_HIDDEN_V1 */
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#111;color:white;font-family:Arial;touch-action:none}
 canvas{display:block}
@@ -146,11 +147,11 @@ button:active{background:#087cdb}
 <style>
 #jpg315-extra{position:fixed;right:8px;top:112px;z-index:4;background:#071827dd;color:white;padding:9px;border:1px solid #65caff;border-radius:12px;font:12px Arial}
 #jpg315-extra button{padding:7px;margin:3px;font-size:11px}
-#jpg315-map{width:180px;height:213px;background:#101c29;border-radius:10px;display:block;border:1px solid #6abaff}
+#jpg315-map{display:none !important}
 #jpg315-status{font-weight:bold;color:#8fffc1;margin:4px}
 </style>
 <div id="jpg315-extra">
- <div style="font-weight:bold;color:#70d8ff;text-align:center;margin-bottom:6px">🌐 CITY GPS MAP</div><canvas id="jpg315-map" width="220" height="260"></canvas>
+ <div style="display:none">🌐 CITY GPS MAP</div><canvas id="jpg315-map" width="220" height="260"></canvas>
  <div>⛽ FUEL: <span id="jpg315-fuel">100</span>%</div>
  <div id="jpg315-status">MISSION: START</div>
  <button id="jpg315-rain">🌧️ RAIN ON/OFF</button>
@@ -169,16 +170,33 @@ scene.fog = new THREE.Fog(0x87ceeb,35,180);
 const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
 camera.position.set(0,6,12);
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
+// HD_GRAPHICS_V1
+const renderer = new THREE.WebGLRenderer({
+ antialias:true,
+ powerPreference:"high-performance"
+});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
 renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x526044,2));
 const sun = new THREE.DirectionalLight(0xffffff,2.2);
 sun.position.set(-15,25,15);
 sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.near=0.5;
+sun.shadow.camera.far=100;
+sun.shadow.camera.left=-45;
+sun.shadow.camera.right=45;
+sun.shadow.camera.top=45;
+sun.shadow.camera.bottom=-45;
+sun.shadow.bias=-0.0003;
+sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun);
 
 function box(w,h,d,color,x,y,z,parent=scene){
@@ -199,6 +217,72 @@ const laneMarks=[];
 for(let z=8;z>-190;z-=12){
  laneMarks.push(box(.13,.04,5,0xffffff,0,.02,z));
 }
+
+
+// REAL_CITY_WORLD_V1
+box(1.35,.16,260,0x999991,-6.35,-.08,-90);
+box(1.35,.16,260,0x999991,6.35,-.08,-90);
+
+const scenerySegments=[];
+
+function cityTree(parent,x,z,scale=1){
+ box(.3,1.5*scale,.3,0x76502f,x,.75*scale,z,parent);
+ const crown=new THREE.Mesh(
+  new THREE.SphereGeometry(.85*scale,10,8),
+  new THREE.MeshStandardMaterial({color:0x287b36})
+ );
+ crown.position.set(x,2*scale,z);
+ crown.castShadow=true;
+ parent.add(crown);
+}
+
+function cityBuilding(parent,x,z,w,h,d,color){
+ box(w,h,d,color,x,h/2,z,parent);
+ for(let row=0;row<3;row++){
+  for(let col=0;col<2;col++){
+   box(.48,.55,.05,0x9bd9e9,
+    x+(col===0?-w*.23:w*.23),
+    1+row*1.35,z+d/2+.04,parent);
+  }
+ }
+ box(w+.15,.18,d+.15,0x303c50,x,h+.09,z,parent);
+}
+
+function villageHouse(parent,x,z){
+ box(4.5,2.5,4,0xd6b88c,x,1.25,z,parent);
+ box(4.9,.65,4.4,0x9c4930,x,2.8,z,parent);
+ box(.9,1.7,.12,0x65432c,x, .85,z+2.06,parent);
+ box(.8,.8,.12,0x8ed7e8,x-1.25,1.5,z+2.06,parent);
+}
+
+function streetLight(parent,x,z){
+ box(.12,4,.12,0x343b42,x,2,z,parent);
+ box(.9,.12,.3,0xf8e9a0,x+.35,4,z,parent);
+}
+
+for(let i=0;i<6;i++){
+ const group=new THREE.Group();
+ group.position.z=-i*35-10;
+ scene.add(group);
+ scenerySegments.push(group);
+
+ cityBuilding(group,-11,0,5,9,5,0x8495a8);
+ cityBuilding(group,12,-5,6,13,6,0x9babb8);
+ cityBuilding(group,-15,-19,5,7,5,0xc4a17b);
+ cityBuilding(group,16,-22,6,10,5,0xb5a0a0);
+
+ villageHouse(group,-11,-12);
+ villageHouse(group,12,-28);
+
+ cityTree(group,-8,-5,1);
+ cityTree(group,8,-15,1.2);
+ cityTree(group,-18,-28,.9);
+ cityTree(group,19,-10,.9);
+
+ streetLight(group,-7.3,-3);
+ streetLight(group,7.3,-20);
+}
+
 
 function makeCar(color,x,z,parent=scene){
  const g=new THREE.Group();
@@ -682,6 +766,11 @@ function animate(){
 
   distance+=move*2.5;
   laneMarks.forEach(m=>{m.position.z+=move*5;if(m.position.z>12)m.position.z-=200});
+  scenerySegments.forEach(g=>{
+   g.position.z+=move*5;
+   if(g.position.z>25) g.position.z-=210;
+  });
+
   traffic.forEach((car,i)=>{
    car.position.z+=move*5+(i%2===0?speed*.012:0);
    if(car.position.z>12){
@@ -777,128 +866,127 @@ window.addEventListener("loadVehicleModel", (event)=>{
 <style>
 #jpg315-home{
  position:fixed;inset:0;z-index:99999;overflow:auto;
- display:flex;align-items:center;justify-content:center;
- padding:14px;box-sizing:border-box;
  background:
- radial-gradient(ellipse at 75% 45%,#182c70 0%,transparent 48%),
- linear-gradient(135deg,#050817,#10102b 55%,#160b30);
- color:white;font-family:Arial,sans-serif;
+ radial-gradient(ellipse at 50% 5%,#124d78 0%,transparent 48%),
+ linear-gradient(145deg,#06111f,#081a31 55%,#020812);
+ color:#fff;font-family:Arial,sans-serif;
 }
 #jpg315-home *{box-sizing:border-box}
-.jpg315-wrap{width:100%;max-width:1050px}
+.jpg315-wrap{max-width:900px;margin:auto;padding:25px 18px 35px}
 .jpg315-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.jpg315-brand{font-size:clamp(18px,3vw,28px);font-weight:900;letter-spacing:1px}
-.jpg315-brand span{color:#39d9ff}
-.jpg315-tag{font-size:11px;color:#9ebcff;letter-spacing:3px;margin-top:5px}
+.jpg315-brand{font-size:22px;font-weight:900;letter-spacing:1px}
+.jpg315-brand span{color:#27dfff}
+.jpg315-edition{font-size:10px;color:#9cecff;border:1px solid #167ca7;padding:8px 11px;border-radius:20px}
 .jpg315-hero{
- display:grid;grid-template-columns:1.1fr .9fr;align-items:center;
- gap:10px;margin:18px 0 14px;
+ margin-top:45px;padding:35px 20px;text-align:center;
+ border:1px solid #17638a;border-radius:24px;
+ background:linear-gradient(145deg,#102b45dd,#071525ee);
+ box-shadow:0 0 35px #00bfff22,inset 0 0 25px #00bfff0c;
 }
-.jpg315-heading{font-size:clamp(30px,6vw,62px);font-weight:1000;line-height:.98}
-.jpg315-heading span{color:#42dfff;text-shadow:0 0 22px #168cff}
-.jpg315-sub{color:#b9c6e9;margin:12px 0;font-size:13px}
-.jpg315-car{width:100%;filter:drop-shadow(0 12px 18px #087eff99)}
+.jpg315-tag{color:#45dfff;font-size:12px;letter-spacing:4px;font-weight:bold}
+.jpg315-heading{font-size:clamp(32px,8vw,57px);font-weight:1000;line-height:1.08;margin:18px 0}
+.jpg315-heading span{color:#27dfff;text-shadow:0 0 22px #00bfff77}
+.jpg315-sub{color:#a9c8dc;font-size:14px;line-height:1.7}
 .jpg315-play{
- border:0;border-radius:12px;padding:14px 28px;
- color:#04101d;font-size:16px;font-weight:1000;
- background:linear-gradient(100deg,#45e5ff,#438bff);
- box-shadow:0 0 24px #168fff88;cursor:pointer;
+ margin-top:25px;width:min(100%,310px);padding:17px;
+ border:0;border-radius:12px;background:linear-gradient(90deg,#00a9e9,#20e4ff);
+ color:#001321;font-size:18px;font-weight:1000;letter-spacing:2px;
+ box-shadow:0 0 25px #00cfff55;cursor:pointer
 }
-.jpg315-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.jpg315-section{margin:28px 0 13px;font-size:13px;letter-spacing:3px;color:#8edfff}
+.jpg315-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .jpg315-tile{
- border:1px solid #344a83;background:#111b39;
- color:white;border-radius:13px;padding:12px 4px;
- text-align:center;font-weight:bold;cursor:pointer;
- box-shadow:inset 0 0 15px #273c7022;
+ min-height:95px;border:1px solid #1b5270;border-radius:15px;
+ background:linear-gradient(145deg,#102b42,#091727);
+ color:white;font-weight:bold;font-size:13px;cursor:pointer;
 }
-.jpg315-tile:active,.jpg315-play:active{transform:scale(.96)}
-.jpg315-tile b{display:block;font-size:24px;margin-bottom:6px}
-.jpg315-tile small{font-size:10px;letter-spacing:.5px}
-.jpg315-footer{text-align:center;color:#8295c5;font-size:10px;margin-top:14px}
-#jpg315-home-message{
- display:none;margin-top:12px;padding:12px;border-radius:10px;
- background:#192c50;border:1px solid #438bff;color:#dceaff;text-align:center
+.jpg315-tile b{display:block;font-size:25px;margin-bottom:8px}
+.jpg315-tile:active,.jpg315-play:active{transform:scale(.97)}
+.jpg315-footer{text-align:center;color:#65869e;font-size:11px;margin-top:28px}
+#jpg315-settings{
+ display:none;position:fixed;inset:0;z-index:100001;
+ background:#000c;align-items:center;justify-content:center;padding:20px
+}
+.jpg315-settings-box{
+ width:100%;max-width:380px;padding:24px;border-radius:20px;
+ background:#0b2035;border:1px solid #25cfff;
+ box-shadow:0 0 35px #00bfff33
+}
+.jpg315-settings-box h2{color:#36dfff}
+.jpg315-settings-box p{color:#b7d0df;font-size:14px;line-height:1.7}
+.jpg315-close{
+ width:100%;padding:13px;border:0;border-radius:10px;
+ background:#16bde9;color:#001522;font-weight:bold;margin-top:15px
 }
 @media(max-width:600px){
- .jpg315-hero{grid-template-columns:1fr 1fr}
- .jpg315-grid{grid-template-columns:repeat(3,1fr)}
- .jpg315-heading{font-size:30px}
- .jpg315-tile{padding:9px 3px}
- .jpg315-tile b{font-size:21px}
+ .jpg315-wrap{padding:20px 14px}
+ .jpg315-hero{margin-top:32px;padding:30px 14px}
+ .jpg315-grid{grid-template-columns:repeat(2,1fr)}
+ .jpg315-brand{font-size:17px}
 }
 </style>
 
 <div id="jpg315-home">
  <div class="jpg315-wrap">
   <div class="jpg315-top">
-   <div>
-    <div class="jpg315-brand">JAYPRATAP <span>GAMING 315</span></div>
-    <div class="jpg315-tag">DRIVE • PLAY • EXPLORE</div>
-   </div>
-   <div style="color:#52dcff;font-weight:bold">🏆 PRO EDITION</div>
+   <div class="jpg315-brand">JAYPRATAP <span>GAMING 315</span></div>
+   <div class="jpg315-edition">✦ PREMIUM EDITION</div>
   </div>
 
   <div class="jpg315-hero">
-   <div>
-    <div style="color:#49dfff;font-size:12px;font-weight:bold;letter-spacing:3px">WELCOME PLAYER</div>
-    <div class="jpg315-heading">REAL<br><span>DRIVING</span><br>WORLD</div>
-    <div class="jpg315-sub">Start your engine. Explore your world.</div>
-    <button class="jpg315-play" onclick="jpg315Play()">▶ PLAY NOW</button>
-   </div>
-   <div>
-    <svg class="jpg315-car" viewBox="0 0 520 270" role="img" aria-label="Blue sports car illustration">
-     <defs>
-      <linearGradient id="jpgCarPaint" x1="0" y1="0" x2="0" y2="1">
-       <stop stop-color="#9af5ff"/><stop offset=".35" stop-color="#168bff"/>
-       <stop offset="1" stop-color="#073bba"/>
-      </linearGradient>
-      <linearGradient id="jpgGlass" x1="0" y1="0" x2="1" y2="1">
-       <stop stop-color="#9ff4ff"/><stop offset="1" stop-color="#152a65"/>
-      </linearGradient>
-     </defs>
-     <ellipse cx="265" cy="225" rx="205" ry="20" fill="#168bff" opacity=".35"/>
-     <path d="M55 177 L88 143 Q112 132 165 127 L221 76 Q242 57 291 62 L365 78 Q389 86 416 133 L467 151 Q486 158 484 190 L464 205 L68 205 Q39 201 55 177Z" fill="url(#jpgCarPaint)" stroke="#7beeff" stroke-width="4"/>
-     <path d="M180 126 L236 80 Q251 69 289 74 L351 87 Q373 94 391 130Z" fill="url(#jpgGlass)" stroke="#a7f6ff" stroke-width="4"/>
-     <path d="M240 80 L226 127" stroke="#c4fbff" stroke-width="4"/>
-     <path d="M390 143 L460 158 L469 174 L402 169Z" fill="#b7f7ff"/>
-     <path d="M67 165 L115 150 L105 173 L59 184Z" fill="#c5faff"/>
-     <path d="M82 194 L455 194" stroke="#a9f4ff" stroke-width="4"/>
-     <circle cx="145" cy="199" r="37" fill="#080e20" stroke="#647ba8" stroke-width="7"/>
-     <circle cx="145" cy="199" r="17" fill="#a8d5ff"/>
-     <circle cx="385" cy="199" r="37" fill="#080e20" stroke="#647ba8" stroke-width="7"/>
-     <circle cx="385" cy="199" r="17" fill="#a8d5ff"/>
-    </svg>
-   </div>
+   <div class="jpg315-tag">WELCOME TO THE WORLD</div>
+   <div class="jpg315-heading">REAL DRIVING<br><span>EXPERIENCE</span></div>
+   <div class="jpg315-sub">Drive • Explore • Experience<br>Your journey starts here.</div>
+   <button class="jpg315-play" onclick="jpg315Play()">▶ PLAY NOW</button>
   </div>
 
+  <div class="jpg315-section">YOUR GAME MENU</div>
   <div class="jpg315-grid">
-   <button class="jpg315-tile" onclick="jpg315Garage()"><b>🚘</b><small>GARAGE</small></button>
-   <button class="jpg315-tile" onclick="jpg315Feature('QUIZ')"><b>🧠</b><small>QUIZ</small></button>
-   <button class="jpg315-tile" onclick="jpg315Feature('PUZZLE')"><b>🧩</b><small>PUZZLE</small></button>
-   <button class="jpg315-tile" onclick="jpg315Feature('ARCADE')"><b>🎯</b><small>ARCADE</small></button>
-   <button class="jpg315-tile" onclick="jpg315Feature('REWARDS')"><b>🏆</b><small>REWARDS</small></button>
-   <button class="jpg315-tile" onclick="jpg315Feature('PROFILE')"><b>👤</b><small>PROFILE</small></button>
+   <button class="jpg315-tile" onclick="jpg315Garage()"><b>🚘</b>GARAGE</button>
+   <button class="jpg315-tile" onclick="jpg315Settings()"><b>⚙️</b>SETTINGS</button>
+   <button class="jpg315-tile" onclick="jpg315Feature('QUIZ')"><b>🧠</b>QUIZ</button>
+   <button class="jpg315-tile" onclick="jpg315Feature('PUZZLE')"><b>🧩</b>PUZZLE</button>
+   <button class="jpg315-tile" onclick="jpg315Feature('ARCADE')"><b>🎮</b>ARCADE</button>
+   <button class="jpg315-tile" onclick="jpg315Feature('PROFILE')"><b>👤</b>PROFILE</button>
   </div>
-  <div id="jpg315-home-message"></div>
-  <div class="jpg315-footer">JAYPRATAP GAMING 315 • YOUR DRIVING ADVENTURE</div>
+  <div id="jpg315-home-message" class="jpg315-footer">
+   JAYPRATAP GAMING 315 • DRIVE YOUR DREAM
+  </div>
+ </div>
+</div>
+
+<div id="jpg315-settings">
+ <div class="jpg315-settings-box">
+  <h2>⚙️ GAME SETTINGS</h2>
+  <p>Welcome to JAYPRATAP GAMING 315.</p>
+  <p>HD graphics settings and driving controls are available in the game where supported.</p>
+  <button class="jpg315-close" onclick="jpg315CloseSettings()">CLOSE</button>
  </div>
 </div>
 
 <script>
 function jpg315Play(){
- document.getElementById("jpg315-home").style.display="none";
- const b=document.getElementById("start");
- if(b)b.click();
+ const home=document.getElementById('jpg315-home');
+ if(home)home.style.display='none';
+ const start=document.querySelector('#start');
+ if(start)start.click();
 }
 function jpg315Garage(){
- document.getElementById("jpg315-home").style.display="none";
- const b=document.getElementById("openGarage");
- if(b)b.click();
+ const home=document.getElementById('jpg315-home');
+ if(home)home.style.display='none';
+ const garage=document.querySelector('#openGarage');
+ if(garage)garage.click();
+ else if(home)home.style.display='block';
+}
+function jpg315Settings(){
+ document.getElementById('jpg315-settings').style.display='flex';
+}
+function jpg315CloseSettings(){
+ document.getElementById('jpg315-settings').style.display='none';
 }
 function jpg315Feature(name){
- const m=document.getElementById("jpg315-home-message");
- m.style.display="block";
- m.textContent=name+" MODE — NEXT UPDATE. Your driving game is ready to play!";
+ const m=document.getElementById('jpg315-home-message');
+ if(m)m.textContent=name+' — COMING IN A FUTURE UPDATE';
 }
 </script>
 <!-- /JPG315_NEON_HOME_V1 -->
